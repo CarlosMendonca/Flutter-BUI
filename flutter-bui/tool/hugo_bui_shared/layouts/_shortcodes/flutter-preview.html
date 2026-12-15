@@ -1,0 +1,103 @@
+{{- /*
+  Copyright 2026 Carlos Mendonça
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+*/ -}}
+{{- $rawRoute := strings.TrimSpace (.Get "route" | default "/") -}}
+{{- $route := cond (eq $rawRoute "") "/" (cond (hasPrefix $rawRoute "/") $rawRoute (printf "/%s" $rawRoute)) -}}
+{{- $rawHeight := strings.TrimSpace (.Get "height" | default "340px") -}}
+{{- $validHeight := findRE "^(?:[0-9]+(?:\\.[0-9]+)?(?:px|rem|em|vh|dvh|svh|vw|%)|(?:calc|min|max|clamp)\\([0-9a-zA-Z.%+\\-*/ ,]+\\))$" $rawHeight -}}
+{{- $height := cond (gt (len $validHeight) 0) $rawHeight "340px" -}}
+{{- $title := .Get "title" | default "Live Preview" -}}
+{{- $mode := .Get "mode" | default "auto" -}}
+{{- $playground := .Get "playground" | default "playground/" | relURL -}}
+{{- $inner := strings.TrimSpace .Inner -}}
+{{- $hasCode := ne $inner "" -}}
+{{- $uid := printf "bui-preview-%d" .Ordinal -}}
+<div
+  class="bui-preview-card not-prose"
+  data-bui-preview
+  data-base-url="{{ $playground }}"
+  data-route="{{ $route }}"
+  data-lazy="{{ $mode }}"
+>
+  <div class="bui-preview-header">
+    <div class="bui-preview-title-group">
+      <span class="bui-preview-title">{{ $title }}</span>
+    </div>
+    <div class="bui-preview-controls">
+      {{- if $hasCode }}
+      <div class="bui-tabs" role="tablist" aria-label="{{ $title }} view mode">
+        <button
+          id="{{ $uid }}-tab-preview"
+          type="button"
+          class="bui-tab-btn"
+          role="tab"
+          aria-selected="true"
+          aria-controls="{{ $uid }}-pane-preview"
+          tabindex="0"
+          data-bui-tab="preview"
+        >Preview</button>
+        <button
+          id="{{ $uid }}-tab-code"
+          type="button"
+          class="bui-tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="{{ $uid }}-pane-code"
+          tabindex="-1"
+          data-bui-tab="code"
+        >Code</button>
+      </div>
+      {{- end }}
+      <a
+        class="bui-fullscreen-link"
+        data-bui-fullscreen
+        data-base-url="{{ $playground }}"
+        data-route="{{ $route }}"
+        href="{{ $playground }}#{{ $route }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Open {{ $title }} fullscreen"
+      >Open fullscreen ↗</a>
+    </div>
+  </div>
+  <div class="bui-preview-body">
+    <div
+      id="{{ $uid }}-pane-preview"
+      class="bui-preview-pane"
+      data-bui-pane="preview"
+      {{- if $hasCode }} role="tabpanel" aria-labelledby="{{ $uid }}-tab-preview" tabindex="0"{{ end }}
+    >
+      <div class="bui-iframe-frame{{ if eq $mode "click" }} is-idle{{ end }}" style="{{ printf "--bui-frame-height: %s;" $height | safeCSS }}">
+        {{- if eq $mode "click" }}
+        <div class="bui-click-gate">
+          <span class="bui-click-gate-hint">Interactive Flutter Web preview — click to mount CanvasKit surface.</span>
+          <button type="button" class="bui-launch-btn" data-bui-launch>▶ Load Live Preview</button>
+        </div>
+        {{- end }}
+        <div class="bui-spinner-overlay" aria-hidden="true">
+          <div class="bui-spinner"></div>
+          <span>Loading Flutter preview…</span>
+        </div>
+        <iframe
+          title="{{ $title }}"
+          allow="clipboard-read; clipboard-write"
+        ></iframe>
+      </div>
+    </div>
+    {{- if $hasCode }}
+    <div
+      id="{{ $uid }}-pane-code"
+      class="bui-code-pane"
+      data-bui-pane="code"
+      role="tabpanel"
+      aria-labelledby="{{ $uid }}-tab-code"
+      tabindex="0"
+      hidden
+    >
+      {{ $inner | .Page.RenderString }}
+    </div>
+    {{- end }}
+  </div>
+</div>

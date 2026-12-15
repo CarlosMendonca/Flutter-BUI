@@ -1,0 +1,68 @@
+# Copyright 2026 Carlos Mendonça
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+name: flutter_bui
+description: >-
+  Native Dart/Flutter port of BUI (Blender's standalone UI toolkit) with 45+
+  desktop widgets, Dark/Light themes, 787 vector icons, math expressions, and
+  accessibility.
+version: 0.4.1
+homepage: https://github.com/CarlosMendonca/Flutter-BUI
+repository: https://github.com/CarlosMendonca/Flutter-BUI/tree/main/flutter-bui/packages/flutter_bui
+issue_tracker: https://github.com/CarlosMendonca/Flutter-BUI/issues
+documentation: https://carlosmendonca.github.io/Flutter-BUI/flutter_bui/
+topics:
+  - ui
+  - widgets
+  - desktop
+  - blender
+  - design-system
+screenshots:
+  - description: >-
+      Blender 5.x Dark desktop widget showcase built with flutter_bui,
+      featuring panels, sliders, color controls, curves, and icons.
+    path: doc/screenshot.webp
+
+resolution: workspace
+
+environment:
+  sdk: ^3.12.0
+  flutter: '>=3.44.0'
+
+dependencies:
+  collection: ^1.19.1
+  ffi: ^2.2.0
+  flutter:
+    sdk: flutter
+  flutter_svg: ^2.6.0
+  meta: ^1.16.0
+  path: ^1.9.1
+  vector_graphics: ^1.3.2
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: false
+  assets:
+    - assets/icons/bui_icons.bin
+  fonts:
+    - family: InterVariable
+      fonts:
+        - asset: assets/fonts/InterVariable.ttf

@@ -1,0 +1,16 @@
+{{- /*
+  Copyright 2026 Carlos Mendonça
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+*/ -}}
+{{- $href := strings.TrimSpace (.Get "href" | default "") -}}
+{{- if eq $href "" -}}
+  {{- errorf "action-button shortcode requires a non-empty 'href' parameter (%s)" .Position -}}
+{{- end -}}
+{{- $label := .Get "label" | default (.Get "text") -}}
+{{- $rawVariant := strings.TrimSpace (.Get "variant" | default "secondary") -}}
+{{- if and (ne $rawVariant "primary") (ne $rawVariant "secondary") -}}
+  {{- errorf "action-button shortcode 'variant' must be 'primary' or 'secondary', got %q (%s)" $rawVariant .Position -}}
+{{- end -}}
+{{- $external := or (hasPrefix $href "http://") (hasPrefix $href "https://") -}}
+<a href="{{ cond $external $href ($href | relURL) }}" class="site-btn site-btn-{{ $rawVariant }}"{{ if $external }} target="_blank" rel="noopener noreferrer"{{ end }}>{{ $label }}</a>

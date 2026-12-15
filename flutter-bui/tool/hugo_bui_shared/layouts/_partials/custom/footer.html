@@ -1,0 +1,24 @@
+{{- /*
+  Copyright 2026 Carlos Mendonça
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+*/ -}}
+<div class="site-footer-bar">
+  <div class="site-footer-links">
+    <span>
+      © 2026 Carlos Mendonça. Distributed under the
+      <a href="https://github.com/CarlosMendonca/Flutter-BUI/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3 or later</a>.
+      Inspired by <a href="https://github.com/ppmpreetham/BUI" target="_blank" rel="noopener noreferrer">BUI</a> and Blender 5.x UI conventions.
+    </span>
+    <span class="site-footer-notice">
+      Blender is a registered trademark of the Blender Foundation; Flutter-BUI is an independent project and is not affiliated with or endorsed by the Blender Foundation.
+    </span>
+  </div>
+  {{- if not .switchesVisible -}}
+    {{- with (site.Params.theme.displayToggle | default true) -}}
+      <div class="site-footer-meta">
+        <span>{{ partial "theme-toggle.html" }}</span>
+      </div>
+    {{- end -}}
+  {{- end -}}
+</div>

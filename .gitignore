@@ -1,0 +1,23 @@
+# OS & Editor files
+.DS_Store
+*.swp
+*.log
+*.iml
+*.ipr
+*.iws
+.idea/
+
+# Dart / Flutter build & tool outputs
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+.flutter-plugins
+.flutter-plugins-dependencies
+**/build/
+**/coverage/
+**/.dart_tool/
+
+# Xcode / Flutter generated configs
+**/Flutter-Generated.xcconfig
+**/Generated.xcconfig

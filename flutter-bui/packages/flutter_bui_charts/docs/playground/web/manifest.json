@@ -1,0 +1,9 @@
+{
+  "name": "flutter_bui_charts Playground",
+  "short_name": "BUI Charts",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1d1d1d",
+  "theme_color": "#4772b3",
+  "description": "Interactive Flutter Web playground for flutter_bui_charts."
+}

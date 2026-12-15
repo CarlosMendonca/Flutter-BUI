@@ -1,0 +1,10 @@
+# Copyright 2026 Carlos Mendonça
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+[tools]
+"asdf:flutter" = "3.50.3-stable"
+go = "1.26.12"
+# Hugo 0.170.0+ merged the extended edition into the standard `hugo` binary and
+# stopped publishing `hugo_extended_*_darwin-universal.pkg`.
+hugo = "0.172.0"

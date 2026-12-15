@@ -1,0 +1,24 @@
+{{- /*
+  Copyright 2026 Carlos Mendonça
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+*/ -}}
+{{ define "main" }}
+  <div class="hx:mx-auto hx:flex hextra-max-page-width">
+    {{ partial "sidebar.html" (dict "context" . "disableSidebar" true) }}
+    <main
+      id="content"
+      class="hx:w-full hx:break-words hx:min-h-[calc(100vh-var(--hextra-navbar-height))] hx:min-w-0 hx:pb-8 hx:pt-8 hx:md:pt-12 hx:pl-[max(env(safe-area-inset-left),1.5rem)] hx:pr-[max(env(safe-area-inset-right),1.5rem)]"
+    >
+      <div class="site-404">
+        <p class="site-404-code" aria-hidden="true">404</p>
+        <h1 class="site-404-title">Page not found</h1>
+        <p class="site-404-text">The documentation page you requested could not be found.</p>
+        <div class="site-actions not-prose">
+          <a href="{{ "" | relURL }}" class="site-btn site-btn-primary">Back to Home</a>
+          <a href="https://github.com/CarlosMendonca/Flutter-BUI" class="site-btn site-btn-secondary" target="_blank" rel="noopener noreferrer">View on GitHub</a>
+        </div>
+      </div>
+    </main>
+  </div>
+{{ end }}

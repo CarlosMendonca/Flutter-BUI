@@ -1,0 +1,12 @@
+# Hugo build outputs
+public/
+resources/
+.hugo_build.lock
+
+# Built Flutter Web playground copied for local serve / Pages deployment
+static/playground/
+
+# Standalone playground build artifacts
+playground/build/
+playground/.dart_tool/
+playground/.flutter-plugins-dependencies

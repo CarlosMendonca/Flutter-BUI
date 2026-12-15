@@ -1,0 +1,89 @@
+# Copyright 2026 Carlos Mendonça
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+baseURL: https://carlosmendonca.github.io/Flutter-BUI/flutter_bui/
+locale: en-us
+title: flutter_bui Docs
+enableGitInfo: false
+enableRobotsTXT: true
+
+module:
+  hugoVersion:
+    extended: true
+    min: "0.146.0"
+  imports:
+    - path: github.com/CarlosMendonca/Flutter-BUI/tool/hugo_bui_shared
+    - path: github.com/imfing/hextra
+
+markup:
+  goldmark:
+    renderer:
+      unsafe: true
+  highlight:
+    noClasses: false
+
+menu:
+  main:
+    - name: Hub
+      url: https://carlosmendonca.github.io/Flutter-BUI/
+      weight: 1
+    - name: Getting Started
+      pageRef: /getting-started
+      weight: 2
+    - name: Components
+      pageRef: /components
+      weight: 3
+    - name: Search
+      weight: 4
+      params:
+        type: search
+    - name: pub.dev
+      weight: 5
+      url: https://pub.dev/packages/flutter_bui
+    - name: GitHub
+      weight: 6
+      url: https://github.com/CarlosMendonca/Flutter-BUI
+      params:
+        icon: github
+
+params:
+  description: Native Dart and Flutter port of BUI (Blender's standalone UI toolkit) with 66 high-density widgets, 787 vector icons, inline math evaluation, and full accessibility.
+  navbar:
+    displayTitle: true
+    displayLogo: false
+    width: wide
+  page:
+    width: wide
+  theme:
+    default: dark
+    displayToggle: true
+  footer:
+    displayCopyright: false
+    displayPoweredBy: false
+    width: wide
+  editURL:
+    enable: true
+    base: https://github.com/CarlosMendonca/Flutter-BUI/edit/main/flutter-bui/packages/flutter_bui/docs/content
+  search:
+    enable: true
+    type: flexsearch
+    flexsearch:
+      index: content
+      tokenize: forward
+  toc:
+    displayTags: false
+  displayUpdatedDate: false

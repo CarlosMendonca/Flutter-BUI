@@ -1,0 +1,12 @@
+# Copyright 2026 Carlos Mendonça
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+public/
+resources/
+static/playground/
+playground/build/
+playground/.dart_tool/
+playground/.flutter-plugins
+playground/.flutter-plugins-dependencies
+.hugo_build.lock

@@ -1,0 +1,6 @@
+public/
+resources/
+static/playground/
+playground/build/
+playground/.dart_tool/
+.hugo_build.lock

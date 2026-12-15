@@ -1,0 +1,35 @@
+# Build & tool artifacts
+build/
+coverage/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+
+# Documentation build artifacts & Hugo site (keep doc/screenshot.webp for pub.dev)
+doc/api/
+docs/
+
+# IDE & OS metadata
+.DS_Store
+.idea/
+*.iml
+*.swp
+*.log
+
+# Example build, IDE & platform runner directories (keep example/lib & example/test for pub.dev)
+example/build/
+example/.dart_tool/
+example/.flutter-plugins
+example/.flutter-plugins-dependencies
+example/.idea/
+example/.metadata
+example/*.iml
+example/pubspec.lock
+example/android/
+example/ios/
+example/linux/
+example/macos/
+example/web/
+example/windows/

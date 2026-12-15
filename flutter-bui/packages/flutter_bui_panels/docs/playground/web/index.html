@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 Carlos Mendonça
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+-->
+<html lang="en">
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self';">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="flutter_bui_panels interactive documentation playground">
+  <title>flutter_bui_panels Playground</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #181818;
+      color: #a3a3a3;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    html.bui-light, html.bui-light body {
+      background-color: #e6e8ec;
+      color: #55606e;
+    }
+    #bui-boot-loader {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      z-index: 9999;
+      transition: opacity 180ms ease;
+    }
+    #bui-boot-loader.is-hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .bui-boot-spinner {
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      border: 2.5px solid rgba(128, 128, 128, 0.35);
+      border-top-color: #4772b3;
+      animation: bui-boot-spin 750ms linear infinite;
+    }
+    .bui-boot-label {
+      font-size: 12px;
+      letter-spacing: 0.01em;
+    }
+    @keyframes bui-boot-spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+  <script>
+    (function () {
+      try {
+        var params = new URLSearchParams(window.location.search);
+        if ((params.get('theme') || '').toLowerCase() === 'light') {
+          document.documentElement.classList.add('bui-light');
+        }
+      } catch (_) {}
+      window.addEventListener('flutter-first-frame', function () {
+        var loader = document.getElementById('bui-boot-loader');
+        if (loader) {
+          loader.classList.add('is-hidden');
+          window.setTimeout(function () {
+            if (loader.parentNode) loader.parentNode.removeChild(loader);
+          }, 220);
+        }
+      }, { once: true });
+    })();
+  </script>
+</head>
+<body>
+  <div id="bui-boot-loader" aria-hidden="true">
+    <div class="bui-boot-spinner"></div>
+    <span class="bui-boot-label">Loading flutter_bui_panels preview…</span>
+  </div>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

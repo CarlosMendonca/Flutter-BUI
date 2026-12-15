@@ -1,0 +1,14 @@
+{{- /*
+  Copyright 2026 Carlos Mendonça
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+*/ -}}
+{{- with resources.Get "js/bui-playground-bridge.js" -}}
+  {{- $js := . -}}
+  {{- if hugo.IsProduction -}}
+    {{- $js = $js | minify | fingerprint -}}
+    <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+  {{- else -}}
+    <script defer src="{{ $js.RelPermalink }}"></script>
+  {{- end -}}
+{{- end -}}

@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<!--
+  Copyright 2026 Carlos Mendonça
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+
+  This program is free software: you can redistribute it and/or modify
+  it under the terms of the GNU General Public License as published by
+  the Free Software Foundation, either version 3 of the License, or
+  (at your option) any later version.
+
+  This program is distributed in the hope that it will be useful,
+  but WITHOUT ANY WARRANTY; without even the implied warranty of
+  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  GNU General Public License for more details.
+
+  You should have received a copy of the GNU General Public License
+  along with this program.  If not, see <https://www.gnu.org/licenses/>.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flutter-BUI Documentation Hub</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='4' width='24' height='24' rx='6' fill='%234772b3'/%3E%3C/svg%3E">
+  <meta name="description" content="Blender 5.x inspired pure Dart &amp; Flutter UI toolkit documentation and interactive Web playgrounds for flutter_bui, flutter_bui_media, flutter_bui_charts, and flutter_bui_panels.">
+  <script>
+    (() => {
+      const STORAGE_KEY = 'color-theme';
+      let theme = 'dark';
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved === 'dark' || saved === 'light') {
+          theme = saved;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          theme = 'light';
+        }
+      } catch (_) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) {
+          theme = 'light';
+        }
+      }
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f6f8fa;
+      --surface: #ffffff;
+      --surface-alt: #eef2f6;
+      --border: #d5dce4;
+      --text: #1c2026;
+      --text-muted: #55606e;
+      --accent: #4772b3;
+      --accent-hover: #3a5f99;
+      --accent-soft: rgba(71, 114, 179, 0.12);
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    html.dark {
+      --bg: #141414;
+      --surface: #1d1d1d;
+      --surface-alt: #282828;
+      --border: #383838;
+      --text: #e6e6e6;
+      --text-muted: #a3a3a3;
+      --accent: #5e8fd6;
+      --accent-hover: #74a1e0;
+      --accent-soft: rgba(94, 143, 214, 0.16);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-dot {
+      width: 0.75rem;
+      height: 0.75rem;
+      border-radius: 0.25rem;
+      background: #4772b3;
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .nav-link,
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--border);
+      border-radius: 0.45rem;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+    }
+
+    .nav-link:hover,
+    .theme-toggle:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .nav-link:focus-visible,
+    .theme-toggle:focus-visible,
+    .card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    main {
+      flex: 1 0 auto;
+      max-width: 72rem;
+      width: 100%;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 4rem;
+    }
+
+    .hero {
+      max-width: 46rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .notice {
+      margin: 0 0 2.25rem;
+      padding: 0.95rem 1.15rem;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 0.6rem;
+      background: var(--surface);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .notice strong {
+      color: var(--text);
+    }
+
+    .notice a {
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .notice a:hover {
+      color: var(--accent-hover);
+    }
+
+    .hero-eyebrow {
+      display: inline-block;
+      margin-bottom: 0.75rem;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      font-size: 1.05rem;
+      color: var(--text-muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: 1.5rem;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+    }
+
+    .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .card-media {
+      aspect-ratio: 16 / 10;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .card-media img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 1.15rem 1.25rem 1.35rem;
+      flex: 1 0 auto;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 700;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .card-badge {
+      padding: 0.15rem 0.5rem;
+      border-radius: 9999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      flex: 1 0 auto;
+    }
+
+    .card-cta {
+      margin-top: 0.65rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .footer-inner {
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .footer-notice {
+      font-size: 0.78rem;
+      opacity: 0.88;
+    }
+
+    .footer-inner a {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .footer-inner a:hover {
+      color: var(--accent);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .nav-link,
+      .theme-toggle,
+      .card {
+        transition: none;
+      }
+
+      .card:hover {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="./">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Flutter-BUI</span>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-link" href="https://github.com/CarlosMendonca/Flutter-BUI" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <button id="hub-theme-toggle" type="button" class="theme-toggle" aria-label="Toggle dark or light theme">Switch to Light</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <span class="hero-eyebrow">100% Native Dart &amp; Flutter · 6 Platforms</span>
+      <h1>Flutter-BUI Documentation</h1>
+      <p>
+        Blender 5.x inspired studio widgets, dockable workspace panels, 80 studio charts, and media tooling — each with interactive live Flutter Web playgrounds.
+      </p>
+    </section>
+
+    <aside class="notice" aria-label="Experimental status">
+      <strong>Experimental Port:</strong> This project is strictly an experiment in using
+      <strong>Gemini models</strong> to port upstream
+      <a href="https://github.com/ppmpreetham/BUI" target="_blank" rel="noopener noreferrer">BUI</a>
+      to native Dart and Flutter, and comes with <strong>no guarantees or warranties</strong>.
+      Pull requests may be accepted on a <strong>best-effort basis</strong>; maintenance, PR reviews,
+      testing, and triage are automated with the help of Gemini models
+      (<a href="https://github.com/CarlosMendonca/Flutter-BUI/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">Contributing</a>).
+    </aside>
+
+    <section class="grid" aria-label="Packages">
+      <a class="card" href="./flutter_bui/">
+        <div class="card-media">
+          <img
+            data-dark-src="./flutter_bui/images/demo-dark.webp"
+            data-light-src="./flutter_bui/images/demo-light.webp"
+            alt="flutter_bui core toolkit preview"
+            loading="lazy"
+          >
+          <noscript><img src="./flutter_bui/images/demo-dark.webp" alt="flutter_bui core toolkit preview"></noscript>
+        </div>
+        <div class="card-body">
+          <div class="card-header">
+            <h2 class="card-title">flutter_bui</h2>
+            <span class="card-badge">Core Toolkit</span>
+          </div>
+          <p class="card-desc">
+            Precision Blender 5.x buttons, scrubbable number inputs, color pickers, curves, trees, menus, themes, and 787 vector icons.
+          </p>
+          <span class="card-cta">Open documentation &amp; live playground →</span>
+        </div>
+      </a>
+
+      <a class="card" href="./flutter_bui_media/">
+        <div class="card-media">
+          <img
+            data-dark-src="./flutter_bui_media/images/demo-dark.webp"
+            data-light-src="./flutter_bui_media/images/demo-light.webp"
+            alt="flutter_bui_media video playback and file dialog preview"
+            loading="lazy"
+          >
+          <noscript><img src="./flutter_bui_media/images/demo-dark.webp" alt="flutter_bui_media video playback and file dialog preview"></noscript>
+        </div>
+        <div class="card-body">
+          <div class="card-header">
+            <h2 class="card-title">flutter_bui_media</h2>
+            <span class="card-badge">Media &amp; I/O</span>
+          </div>
+          <p class="card-desc">
+            Video playback powered by video_player and video_player_win, plus cross-platform native OS file dialogs across desktop, mobile, and Web.
+          </p>
+          <span class="card-cta">Open documentation &amp; live playground →</span>
+        </div>
+      </a>
+
+      <a class="card" href="./flutter_bui_charts/">
+        <div class="card-media">
+          <img
+            data-dark-src="./flutter_bui_charts/images/demo-dark.webp"
+            data-light-src="./flutter_bui_charts/images/demo-light.webp"
+            alt="flutter_bui_charts studio visualizations preview"
+            loading="lazy"
+          >
+          <noscript><img src="./flutter_bui_charts/images/demo-dark.webp" alt="flutter_bui_charts studio visualizations preview"></noscript>
+        </div>
+        <div class="card-body">
+          <div class="card-header">
+            <h2 class="card-title">flutter_bui_charts</h2>
+            <span class="card-badge">80 Charts</span>
+          </div>
+          <p class="card-desc">
+            High-density scientific, telemetry, hierarchical, statistical, and studio dashboard charts built directly on Flutter's canvas.
+          </p>
+          <span class="card-cta">Open documentation &amp; live playground →</span>
+        </div>
+      </a>
+
+      <a class="card" href="./flutter_bui_panels/">
+        <div class="card-media">
+          <img
+            data-dark-src="./flutter_bui_panels/images/demo-dark.webp"
+            data-light-src="./flutter_bui_panels/images/demo-light.webp"
+            alt="flutter_bui_panels dockable workspace preview"
+            loading="lazy"
+          >
+          <noscript><img src="./flutter_bui_panels/images/demo-dark.webp" alt="flutter_bui_panels dockable workspace preview"></noscript>
+        </div>
+        <div class="card-body">
+          <div class="card-header">
+            <h2 class="card-title">flutter_bui_panels</h2>
+            <span class="card-badge">Workspaces</span>
+          </div>
+          <p class="card-desc">
+            Dockable BSP split trees, draggable tabs, floating utility windows, spatial pan/zoom camera, and serializable workspace presets.
+          </p>
+          <span class="card-cta">Open documentation &amp; live playground →</span>
+        </div>
+      </a>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <span>
+        © 2026 Carlos Mendonça. Distributed under the
+        <a href="https://github.com/CarlosMendonca/Flutter-BUI/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GNU GPL v3 or later</a>.
+        Inspired by <a href="https://github.com/ppmpreetham/BUI" target="_blank" rel="noopener noreferrer">BUI</a> and Blender 5.x UI conventions.
+      </span>
+      <span class="footer-notice">
+        Blender is a registered trademark of the Blender Foundation; Flutter-BUI is an independent project and is not affiliated with or endorsed by the Blender Foundation.
+      </span>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'color-theme';
+      const btn = document.getElementById('hub-theme-toggle');
+
+      function applyTheme(theme) {
+        const isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        if (btn) {
+          btn.textContent = isDark ? 'Switch to Light' : 'Switch to Dark';
+        }
+        const attr = isDark ? 'data-dark-src' : 'data-light-src';
+        for (const img of document.querySelectorAll('img[data-dark-src][data-light-src]')) {
+          const target = img.getAttribute(attr);
+          if (target && img.getAttribute('src') !== target) {
+            img.setAttribute('src', target);
+          }
+        }
+      }
+
+      let current = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+      applyTheme(current);
+
+      if (btn) {
+        btn.addEventListener('click', () => {
+          current = current === 'dark' ? 'light' : 'dark';
+          try {
+            window.localStorage.setItem(STORAGE_KEY, current);
+          } catch (_) {}
+          applyTheme(current);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{{- /*
+  Copyright 2026 Carlos Mendonça
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+*/ -}}
+{{- $id := .Get "id" | default "live-stage" -}}
+{{- $rawRoute := strings.TrimSpace (.Get "route" | default "/") -}}
+{{- $route := cond (eq $rawRoute "") "/" (cond (hasPrefix $rawRoute "/") $rawRoute (printf "/%s" $rawRoute)) -}}
+{{- $rawHeight := strings.TrimSpace (.Get "height" | default "480px") -}}
+{{- $validHeight := findRE "^(?:[0-9]+(?:\\.[0-9]+)?(?:px|rem|em|vh|dvh|svh|vw|%)|(?:calc|min|max|clamp)\\([0-9a-zA-Z.%+\\-*/ ,]+\\))$" $rawHeight -}}
+{{- $height := cond (gt (len $validHeight) 0) $rawHeight "480px" -}}
+{{- $title := .Get "title" | default "Interactive Preview" -}}
+{{- $subtitle := .Get "subtitle" | default "" -}}
+{{- $mode := .Get "mode" | default "auto" -}}
+{{- $playground := .Get "playground" | default "playground/" | relURL -}}
+<section
+  id="{{ $id }}"
+  class="bui-stage not-prose"
+  data-bui-stage
+  data-stage-id="{{ $id }}"
+  data-base-url="{{ $playground }}"
+  data-route="{{ $route }}"
+  data-lazy="{{ $mode }}"
+  aria-label="{{ $title }}"
+>
+  <div class="bui-stage-toolbar">
+    <div class="bui-stage-nav">
+      <button type="button" class="bui-stage-btn" data-bui-prev aria-label="Previous example">‹ Prev</button>
+      <span class="bui-stage-counter" data-bui-counter aria-live="polite">1 / 1</span>
+      <button type="button" class="bui-stage-btn" data-bui-next aria-label="Next example">Next ›</button>
+    </div>
+    <div class="bui-stage-meta">
+      <span class="bui-stage-title" data-bui-stage-title>{{ $title }}</span>
+      <span class="bui-stage-subtitle" data-bui-stage-subtitle>{{ $subtitle }}</span>
+    </div>
+    <div class="bui-stage-actions">
+      <span class="bui-theme-badge" data-bui-theme-badge title="Synced with site theme">Dark</span>
+      <a
+        class="bui-fullscreen-link"
+        data-bui-fullscreen
+        data-base-url="{{ $playground }}"
+        data-route="{{ $route }}"
+        href="{{ $playground }}#{{ $route }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Open {{ $title }} fullscreen"
+      >Fullscreen ↗</a>
+    </div>
+  </div>
+  <div class="bui-iframe-frame{{ if eq $mode "click" }} is-idle{{ end }}" style="{{ printf "--bui-frame-height: %s;" $height | safeCSS }}">
+    {{- if eq $mode "click" }}
+    <div class="bui-click-gate">
+      <span class="bui-click-gate-hint">Interactive Flutter Web stage — click to mount CanvasKit surface.</span>
+      <button type="button" class="bui-launch-btn" data-bui-launch>▶ Launch Stage</button>
+    </div>
+    {{- end }}
+    <div class="bui-spinner-overlay" aria-hidden="true">
+      <div class="bui-spinner"></div>
+      <span>Loading interactive stage…</span>
+    </div>
+    <iframe
+      title="{{ $title }}"
+      allow="clipboard-read; clipboard-write"
+    ></iframe>
+  </div>
+</section>

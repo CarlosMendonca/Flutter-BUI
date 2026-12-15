@@ -1,0 +1,56 @@
+{{- /*
+  Copyright 2026 Carlos Mendonça
+
+  SPDX-License-Identifier: GPL-3.0-or-later
+*/ -}}
+{{- $stage := .Get "stage" | default "live-stage" -}}
+{{- $index := .Get "index" | default "01" -}}
+{{- $title := .Get "title" | default "Example" -}}
+{{- $subtitle := .Get "subtitle" | default "" -}}
+{{- $rawRoute := strings.TrimSpace (.Get "route" | default "/") -}}
+{{- $route := cond (eq $rawRoute "") "/" (cond (hasPrefix $rawRoute "/") $rawRoute (printf "/%s" $rawRoute)) -}}
+{{- $open := .Get "open" | default "false" -}}
+{{- $inner := strings.TrimSpace .Inner -}}
+<div
+  class="bui-variant-card not-prose"
+  data-bui-variant
+  data-stage="{{ $stage }}"
+  data-index="{{ $index }}"
+  data-title="{{ $title }}"
+  data-subtitle="{{ $subtitle }}"
+  data-route="{{ $route }}"
+>
+  {{- if ne $inner "" }}
+  <details class="bui-variant-details"{{ if eq $open "true" }} open{{ end }}>
+    <summary class="bui-variant-summary">
+      <span class="bui-variant-index">{{ $index }}</span>
+      <span class="bui-variant-info">
+        <span class="bui-variant-title">{{ $title }}</span>
+        {{- if $subtitle }}
+        <span class="bui-variant-subtitle">{{ $subtitle }}</span>
+        {{- end }}
+      </span>
+    </summary>
+    <div class="bui-variant-body">
+      {{ $inner | .Page.RenderString }}
+    </div>
+  </details>
+  {{- else }}
+  <div class="bui-variant-summary bui-variant-summary-static">
+    <span class="bui-variant-index">{{ $index }}</span>
+    <span class="bui-variant-info">
+      <span class="bui-variant-title">{{ $title }}</span>
+      {{- if $subtitle }}
+      <span class="bui-variant-subtitle">{{ $subtitle }}</span>
+      {{- end }}
+    </span>
+  </div>
+  {{- end }}
+  <button
+    type="button"
+    class="bui-run-btn"
+    data-bui-run
+    aria-pressed="false"
+    title="Run {{ $title }} in stage"
+  >▶ Run</button>
+</div>

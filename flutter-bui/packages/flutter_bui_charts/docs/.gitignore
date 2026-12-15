@@ -1,0 +1,14 @@
+# Hugo build outputs
+public/
+resources/
+.hugo_build.lock
+
+# Built Flutter Web playground bundle (copied into static/playground/ at build time)
+static/playground/
+
+# Flutter Web playground build & tooling caches
+playground/build/
+playground/.dart_tool/
+playground/.flutter-plugins
+playground/.flutter-plugins-dependencies
+playground/.packages

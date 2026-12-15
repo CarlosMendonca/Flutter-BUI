@@ -1,0 +1,58 @@
+# Copyright 2026 Carlos Mendonça
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+name: flutter_bui_media
+description: >-
+  Companion media and native OS file-dialog package for flutter_bui,
+  integrating video_player playback with automatic fallback and
+  file_selector presets.
+version: 0.4.1
+homepage: https://github.com/CarlosMendonca/Flutter-BUI
+repository: https://github.com/CarlosMendonca/Flutter-BUI/tree/main/flutter-bui/packages/flutter_bui_media
+issue_tracker: https://github.com/CarlosMendonca/Flutter-BUI/issues
+documentation: https://carlosmendonca.github.io/Flutter-BUI/flutter_bui_media/
+topics:
+  - video
+  - media
+  - file-picker
+  - desktop
+  - blender
+screenshots:
+  - description: >-
+      Blender-styled video playback and native OS file dialog demo built with
+      flutter_bui_media, video_player, and file_selector.
+    path: doc/screenshot.webp
+
+resolution: workspace
+
+environment:
+  sdk: ^3.12.0
+  flutter: '>=3.44.0'
+
+dependencies:
+  file_selector: ^1.1.0
+  flutter:
+    sdk: flutter
+  flutter_bui: ^0.4.1
+  video_player: ^2.14.1
+  video_player_platform_interface: ^6.9.0
+  video_player_win: ^3.3.2
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
