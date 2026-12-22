@@ -18,4 +18,5 @@
 analyzer:
   exclude:
     - web/**
+    - linux/**
 include: ../analysis_options.yaml

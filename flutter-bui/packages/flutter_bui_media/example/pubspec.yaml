@@ -33,6 +33,12 @@ dependencies:
     sdk: flutter
   flutter_bui: ^0.4.1
   flutter_bui_media: ^0.4.1
+  # Optional Linux GStreamer federated backend (unreleased local sibling path).
+  # Once published to pub.dev, replace with:
+  #   video_player_linux: ^0.1.0
+  # Remove this dependency to verify automatic fallback to BuiProceduralVideoController.
+  video_player_linux:
+    path: ../../../../../video_player_linux
 
 dev_dependencies:
   flutter_lints: ^6.0.0

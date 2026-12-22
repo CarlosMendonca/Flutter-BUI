@@ -15,7 +15,7 @@ weight: 2
 | **Windows** | `video_player_win` (Windows Media Foundation) | `file_selector_windows` (IFileDialog) | Native Media Foundation H.264/MP4 decoding; no external DLL bundling needed. |
 | **Android** | `video_player_android` (Media3 ExoPlayer) | `file_selector_android` (Storage Access Framework) | Hardware-accelerated ExoPlayer texture view. Add `INTERNET` permission for network streams. |
 | **Web / Wasm** | `video_player_web` (HTML5 `<video>`) | `file_selector_web` (Browser `<input type="file">`) | Supports `http://`, `https://`, `blob:`, `data:`, and `asset:`. Local filesystem paths fall back cleanly to `BuiProceduralVideoController`. |
-| **Linux** | Automatic `BuiProceduralVideoController` fallback (or custom `VideoPlayerPlatform`) | `file_selector_linux` (GTK / XDG Desktop Portal) | Never throws `MissingPluginException` when no native Linux video backend is registered. |
+| **Linux** | Optional `video_player_linux` (GStreamer) or automatic `BuiProceduralVideoController` fallback | `file_selector_linux` (GTK / XDG Desktop Portal) | Add `video_player_linux` to app `pubspec.yaml` for native GStreamer playback (zero Dart wiring); omit for automatic fallback without `MissingPluginException`. |
 
 ## Platform-Specific Details
 
@@ -41,18 +41,20 @@ Because `BuiVideoPlayerController` isolates `dart:io`-dependent source handling 
 - **Local file paths**: Passing a desktop filesystem path (such as `/renders/clip.mp4`) on Web throws an internal `UnsupportedError` which `BuiVideoPlayerController` catches and converts into a graceful `BuiProceduralVideoController` fallback with `lastError = 'Media source is unsupported on this platform'`.
 - **Browser file pickers**: `BuiNativeFileDialog.openFile` and `openFiles` trigger the browser's native file chooser. `selectDirectory` is unsupported by browsers and returns `null` safely.
 
-### Linux Desktop & Custom `VideoPlayerPlatform` Registration
+### Linux Desktop & Optional `video_player_linux` (GStreamer)
 
-Flutter's official `video_player` package does not ship a built-in Linux backend. On Linux desktop (and in headless `flutter test` environments):
+Flutter's official `video_player` package does not ship a built-in Linux backend. `flutter_bui_media` supports both zero-dependency fallback and opt-in federated GStreamer playback on Linux:
 
-1. **Zero-crash automatic fallback**: Calling `open()` or `openAsset()` catches `MissingPluginException` / `UnimplementedError` and activates `BuiProceduralVideoController` automatically, setting `controller.isUsingFallback == true` and populating `controller.lastError`.
-2. **Opt-in custom Linux backend**: Because `BuiVideoPlayerController` talks directly to `VideoPlayerPlatform.instance`, you can register any community Linux `VideoPlayerPlatform` implementation before creating controllers:
+1. **Optional `video_player_linux` (zero Dart wiring)**: Add `video_player_linux` to your **application's** `pubspec.yaml` (`video_player_linux: ^0.1.0` once published to `pub.dev`, or a local `path:` dependency for local development). Flutter's federated plugin registrant automatically registers `VideoPlayerLinux` with `VideoPlayerPlatform.instance`. `BuiVideoPlayerController` immediately routes `http://`, `https://`, `rtsp://`, `rtmp://`, `asset:`, and local file sources through GStreamer, reports `controller.isNativeBackendRegistered == true` and `controller.backendName == 'GStreamer (video_player_linux)'`, forwards `setPlaybackSpeed(...)`, and surfaces structured error codes (such as `missing_codec`, `unsupported_source`, and `gstreamer_error`) via `controller.lastErrorCode`.
+2. **Zero-crash automatic fallback**: Without `video_player_linux` (and in headless `flutter test` environments), calling `open()` or `openAsset()` catches `MissingPluginException` / `UnimplementedError` and activates `BuiProceduralVideoController` automatically, setting `controller.isUsingFallback == true`, `controller.backendName == 'Procedural Fallback'`, and populating `controller.lastError` and `controller.lastErrorCode`.
+3. **Custom `VideoPlayerPlatform` registration**: Because `BuiVideoPlayerController` talks directly to `VideoPlayerPlatform.instance`, you can also register any other custom Linux `VideoPlayerPlatform` implementation before creating controllers:
 
 ```dart
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 void main() {
-  // Register a custom VideoPlayerPlatform backend on Linux if desired:
+  // Optional: register a custom VideoPlayerPlatform backend if not using
+  // federated plugin auto-registration (such as video_player_linux):
   // VideoPlayerPlatform.instance = MyLinuxVideoPlayerPlatform();
   runApp(const BuiApp(home: MediaPlayerDemo()));
 }

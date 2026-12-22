@@ -29,13 +29,14 @@ import 'bui_video_source_stub.dart'
 /// Hardware-accelerated `video_player` controller for [BuiVideo] driving
 /// [VideoPlayerPlatform.instance] directly so all registered federated backends
 /// (`video_player_avfoundation` on macOS/iOS via SwiftPM,
-/// `video_player_android`, `video_player_web`, and `video_player_win` via
-/// Windows Media Foundation) work cleanly across all 6 platforms and WebAssembly
-/// (Wasm) without unconditional `dart:io` imports.
+/// `video_player_android`, `video_player_web`, `video_player_win` via Windows
+/// Media Foundation, and optional `video_player_linux` via GStreamer on Linux)
+/// work cleanly across all 6 platforms and WebAssembly (Wasm) without
+/// unconditional `dart:io` imports.
 ///
 /// Automatically falls back to [BuiProceduralVideoController] whenever native
-/// playback is unavailable (e.g., Linux desktop without a custom
-/// `VideoPlayerPlatform`, headless CI tests, or unsupported codecs).
+/// playback is unavailable (e.g., Linux desktop without `video_player_linux`
+/// or another `VideoPlayerPlatform`, headless CI tests, or unsupported codecs).
 class BuiVideoPlayerController extends BuiVideoController {
   /// Creates a [BuiVideoPlayerController].
   ///
@@ -74,6 +75,12 @@ class BuiVideoPlayerController extends BuiVideoController {
     }
   }
 
+  /// Minimum clamped playback speed supported by [setPlaybackSpeed].
+  static const double minPlaybackSpeed = 0.1;
+
+  /// Maximum clamped playback speed supported by [setPlaybackSpeed].
+  static const double maxPlaybackSpeed = 16.0;
+
   static final Expando<Future<void>> _platformInitFutures =
       Expando<Future<void>>('buiVideoPlayerPlatformInitFuture');
 
@@ -102,11 +109,13 @@ class BuiVideoPlayerController extends BuiVideoController {
   double _volume;
   double _preMuteVolume;
   bool _isMuted;
+  double _playbackSpeed = 1.0;
   Size _videoSize;
   int _rotationCorrection = 0;
   bool _isInitialized = false;
   String? _currentSource;
   String? _lastError;
+  String? _lastErrorCode;
   bool _disposed = false;
   int _openGeneration = 0;
 
@@ -114,8 +123,36 @@ class BuiVideoPlayerController extends BuiVideoController {
   /// [BuiProceduralVideoController] fallback.
   bool get isUsingFallback => _fallback != null;
 
+  /// Whether a concrete federated [VideoPlayerPlatform] backend is registered
+  /// (i.e., the active platform instance is not
+  /// `video_player_platform_interface`'s default placeholder implementation).
+  bool get isNativeBackendRegistered => !_isPlaceholderPlatform(_platform);
+
+  /// Human-readable label for the active playback backend.
+  ///
+  /// Returns `'Procedural Fallback'` when [isUsingFallback] is `true`.
+  /// Otherwise returns a friendly name for the registered
+  /// [VideoPlayerPlatform] backend (for example,
+  /// `'GStreamer (video_player_linux)'`, `'AVFoundation'`,
+  /// `'Media Foundation'`, `'ExoPlayer'`, `'HTML5 Video'`, or the backend's
+  /// runtime type name).
+  String get backendName {
+    if (_fallback != null) {
+      return 'Procedural Fallback';
+    }
+    return _describePlatformBackend(_platform);
+  }
+
+  /// Current playback speed multiplier (defaults to `1.0`).
+  double get playbackSpeed => _playbackSpeed;
+
   /// Sanitized last playback error message, if any.
   String? get lastError => _lastError;
+
+  /// Sanitized error code from the last playback error (for example,
+  /// `'missing_codec'`, `'unsupported_source'`, `'gstreamer_error'`, or
+  /// `'invalid_source'`), if any.
+  String? get lastErrorCode => _lastErrorCode;
 
   /// The most recently requested media source URI, asset path, or local file
   /// path, if any.
@@ -155,25 +192,92 @@ class BuiVideoPlayerController extends BuiVideoController {
   Size get videoSize => _fallback != null ? _fallback!.videoSize : _videoSize;
 
   static final RegExp _controlChars = RegExp(r'[\x00-\x1F\x7F]');
+  static final RegExp _safeErrorCodePattern = RegExp(r'^[A-Za-z0-9._-]{1,64}$');
 
   static bool _isValidSource(String trimmed) =>
       trimmed.isNotEmpty && !_controlChars.hasMatch(trimmed);
 
+  static bool _isPlaceholderPlatform(VideoPlayerPlatform platform) =>
+      platform.runtimeType.toString().contains('Placeholder');
+
+  static String _describePlatformBackend(VideoPlayerPlatform platform) {
+    if (_isPlaceholderPlatform(platform)) {
+      return 'Procedural Fallback';
+    }
+    final typeName = platform.runtimeType.toString();
+    if (typeName == 'VideoPlayerLinux') {
+      return 'GStreamer (video_player_linux)';
+    }
+    if (typeName == 'AVFoundationVideoPlayer' ||
+        typeName.contains('AVFoundation')) {
+      return 'AVFoundation';
+    }
+    if (typeName == 'WindowsVideoPlayer' || typeName.contains('Windows')) {
+      return 'Media Foundation';
+    }
+    if (typeName == 'AndroidVideoPlayer' ||
+        typeName.contains('Android') ||
+        typeName.contains('ExoPlayer')) {
+      return 'ExoPlayer';
+    }
+    if (typeName == 'VideoPlayerPlugin' || typeName.contains('Web')) {
+      return 'HTML5 Video';
+    }
+    return typeName.isEmpty ? 'Native VideoPlayerPlatform' : typeName;
+  }
+
+  static String? _sanitizeErrorCode(String? rawCode) {
+    if (rawCode == null) return null;
+    final trimmed = rawCode.trim();
+    if (trimmed.isEmpty || !_safeErrorCodePattern.hasMatch(trimmed)) {
+      return null;
+    }
+    return trimmed;
+  }
+
+  static String _messageForPlatformException(
+    PlatformException error, {
+    required String fallbackMessage,
+  }) {
+    final normalized = _sanitizeErrorCode(error.code)?.toLowerCase();
+    return switch (normalized) {
+      'missing_codec' =>
+        'Required media codec plugin is missing on this system',
+      'unsupported_source' => 'Media source is unsupported on this platform',
+      'source_not_found' => 'Media source could not be found',
+      'network_error' => 'Network error while opening media stream',
+      'decode_error' => 'Media stream could not be decoded',
+      'gstreamer_init_failed' ||
+      'gstreamer_error' => 'GStreamer backend error during media playback',
+      'renderer_fallback_failed' =>
+        'Video texture renderer failed to initialize',
+      _ => fallbackMessage,
+    };
+  }
+
   Future<void> _ensurePlatformInitialized(VideoPlayerPlatform platform) {
     final existing = _platformInitFutures[platform];
     if (existing != null) return existing;
-    late final Future<void> initFuture;
-    initFuture = () async {
-      try {
-        await platform.init();
-      } catch (_) {
-        if (identical(_platformInitFutures[platform], initFuture)) {
-          _platformInitFutures[platform] = null;
-        }
-        rethrow;
-      }
-    }();
+    final completer = Completer<void>();
+    final initFuture = completer.future;
     _platformInitFutures[platform] = initFuture;
+    unawaited(
+      Future<void>.sync(platform.init).then(
+        (_) {
+          if (!completer.isCompleted) {
+            completer.complete();
+          }
+        },
+        onError: (Object error, StackTrace stackTrace) {
+          if (identical(_platformInitFutures[platform], initFuture)) {
+            _platformInitFutures[platform] = null;
+          }
+          if (!completer.isCompleted) {
+            completer.completeError(error, stackTrace);
+          }
+        },
+      ),
+    );
     return initFuture;
   }
 
@@ -310,9 +414,9 @@ class BuiVideoPlayerController extends BuiVideoController {
     }
   }
 
-  /// Opens a network URI (`http://`, `https://`, `blob:`, `data:`), bundled
-  /// asset (`asset:path/to/clip.mp4`), or local OS file path (native IO
-  /// targets only).
+  /// Opens a network URI (`http://`, `https://`, `rtsp://`, `rtmp://`,
+  /// `blob:`, `data:`), bundled asset (`asset:path/to/clip.mp4`), or local OS
+  /// file path (native IO targets only).
   ///
   /// Rejects empty strings, null bytes (`\x00`), and ASCII control characters.
   /// If the host platform lacks a `video_player` backend or initialization
@@ -322,6 +426,7 @@ class BuiVideoPlayerController extends BuiVideoController {
     final trimmed = source.trim();
     if (!_isValidSource(trimmed)) {
       _lastError = 'Invalid media resource';
+      _lastErrorCode = 'invalid_source';
       notifyListeners();
       return;
     }
@@ -345,12 +450,14 @@ class BuiVideoPlayerController extends BuiVideoController {
     final trimmed = assetPath.trim();
     if (!_isValidSource(trimmed)) {
       _lastError = 'Invalid media resource';
+      _lastErrorCode = 'invalid_source';
       notifyListeners();
       return;
     }
     final sanitizedPackage = package?.trim();
     if (sanitizedPackage != null && !_isValidSource(sanitizedPackage)) {
       _lastError = 'Invalid media resource';
+      _lastErrorCode = 'invalid_source';
       notifyListeners();
       return;
     }
@@ -375,6 +482,7 @@ class BuiVideoPlayerController extends BuiVideoController {
     final platform = _platform;
     _currentSource = sourceLabel;
     _lastError = null;
+    _lastErrorCode = null;
 
     int? createdPlayerId;
     StreamSubscription<VideoEvent>? createdSub;
@@ -430,7 +538,7 @@ class BuiVideoPlayerController extends BuiVideoController {
               if (!initCompleter.isCompleted) {
                 initCompleter.completeError(error, stackTrace);
               } else {
-                _handleLivePlaybackError(activeId);
+                _handleLivePlaybackError(activeId, error);
               }
             },
             onDone: () {
@@ -462,6 +570,19 @@ class BuiVideoPlayerController extends BuiVideoController {
       if (_disposed || generation != _openGeneration) {
         await _disposePendingIfOwned(platform, activeId, createdSub);
         return;
+      }
+      if (_playbackSpeed != 1.0) {
+        try {
+          await platform.setPlaybackSpeed(activeId, _playbackSpeed);
+        } on UnimplementedError {
+          // Some backends do not support variable playback rates.
+        } catch (_) {
+          // Non-fatal: continue opening at default speed if rejected.
+        }
+        if (_disposed || generation != _openGeneration) {
+          await _disposePendingIfOwned(platform, activeId, createdSub);
+          return;
+        }
       }
       if (play) {
         await platform.play(activeId);
@@ -511,6 +632,7 @@ class BuiVideoPlayerController extends BuiVideoController {
         generation: generation,
         play: play,
         message: 'Native video playback is unavailable on this platform',
+        errorCode: 'missing_plugin',
       );
     } on UnimplementedError {
       final ownsPending =
@@ -523,6 +645,7 @@ class BuiVideoPlayerController extends BuiVideoController {
         generation: generation,
         play: play,
         message: 'Native video playback is unimplemented on this platform',
+        errorCode: 'unimplemented',
       );
     } on UnsupportedError {
       final ownsPending =
@@ -535,8 +658,9 @@ class BuiVideoPlayerController extends BuiVideoController {
         generation: generation,
         play: play,
         message: 'Media source is unsupported on this platform',
+        errorCode: 'unsupported_source',
       );
-    } on PlatformException {
+    } on PlatformException catch (error) {
       final ownsPending =
           createdPlayerId != null && _pendingPlayerId == createdPlayerId;
       if (ownsPending) _clearPendingOpenState();
@@ -546,7 +670,11 @@ class BuiVideoPlayerController extends BuiVideoController {
         ownsPending ? createdSub : null,
         generation: generation,
         play: play,
-        message: 'Unable to open media source',
+        message: _messageForPlatformException(
+          error,
+          fallbackMessage: 'Unable to open media source',
+        ),
+        errorCode: _sanitizeErrorCode(error.code),
       );
     } catch (_) {
       final ownsPending =
@@ -591,9 +719,18 @@ class BuiVideoPlayerController extends BuiVideoController {
     }
   }
 
-  void _handleLivePlaybackError(int activeId) {
+  void _handleLivePlaybackError(int activeId, Object error) {
     if (_disposed || _playerId != activeId || _fallback != null) return;
-    _lastError = 'Media playback error';
+    if (error is PlatformException) {
+      _lastErrorCode = _sanitizeErrorCode(error.code);
+      _lastError = _messageForPlatformException(
+        error,
+        fallbackMessage: 'Media playback error',
+      );
+    } else {
+      _lastErrorCode = null;
+      _lastError = 'Media playback error';
+    }
     _isInitialized = false;
     _isPlaying = false;
     _stopPositionTimer();
@@ -619,6 +756,7 @@ class BuiVideoPlayerController extends BuiVideoController {
     required int generation,
     required bool play,
     required String message,
+    String? errorCode,
   }) async {
     await _safeDisposePlayer(platform, failedPlayerId, failedSub);
     if (_disposed || generation != _openGeneration) return;
@@ -634,6 +772,7 @@ class BuiVideoPlayerController extends BuiVideoController {
     _isPlaying = false;
     _rotationCorrection = 0;
     _lastError = message;
+    _lastErrorCode = errorCode;
 
     _activateProceduralFallback(
       autoPlay: false,
@@ -684,7 +823,7 @@ class BuiVideoPlayerController extends BuiVideoController {
       _isPlaying = true;
       _startPositionTimer();
       notifyListeners();
-    } catch (_) {
+    } catch (error) {
       if (_disposed || _playerId != id) return;
       final staleId = _playerId;
       final staleSub = _eventSub;
@@ -695,7 +834,16 @@ class BuiVideoPlayerController extends BuiVideoController {
       _rotationCorrection = 0;
       _stopPositionTimer();
       unawaited(_safeDisposePlayer(_platform, staleId, staleSub));
-      _lastError = 'Unable to start video playback';
+      if (error is PlatformException) {
+        _lastErrorCode = _sanitizeErrorCode(error.code);
+        _lastError = _messageForPlatformException(
+          error,
+          fallbackMessage: 'Unable to start video playback',
+        );
+      } else {
+        _lastErrorCode = null;
+        _lastError = 'Unable to start video playback';
+      }
       _activateProceduralFallback(
         autoPlay: true,
         looping: _isLooping,
@@ -797,6 +945,41 @@ class BuiVideoPlayerController extends BuiVideoController {
     }
     try {
       await _platform.setVolume(id, clamped);
+      if (_disposed || _playerId != id) return;
+      notifyListeners();
+    } catch (_) {
+      if (_disposed || _playerId != id) return;
+      notifyListeners();
+    }
+  }
+
+  /// Sets the playback speed multiplier.
+  ///
+  /// Non-finite or non-positive values (`<= 0.0`, `NaN`, `Infinity`) are
+  /// ignored safely; valid values are clamped to
+  /// `[minPlaybackSpeed, maxPlaybackSpeed]`. When using the procedural
+  /// fallback or a backend that throws [UnimplementedError], stores the
+  /// requested rate without failing.
+  Future<void> setPlaybackSpeed(double speed) async {
+    if (_disposed) return;
+    if (!speed.isFinite || speed <= 0.0) return;
+    final clamped = speed.clamp(minPlaybackSpeed, maxPlaybackSpeed);
+    _playbackSpeed = clamped;
+    final fb = _fallback;
+    if (fb != null) {
+      notifyListeners();
+      return;
+    }
+    final id = _playerId;
+    if (id == null) {
+      notifyListeners();
+      return;
+    }
+    try {
+      await _platform.setPlaybackSpeed(id, clamped);
+      if (_disposed || _playerId != id) return;
+      notifyListeners();
+    } on UnimplementedError {
       if (_disposed || _playerId != id) return;
       notifyListeners();
     } catch (_) {

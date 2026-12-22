@@ -94,12 +94,18 @@ class _BuiMediaExampleAppState extends State<BuiMediaExampleApp> {
     ),
   ];
 
+  static const List<double> _speedOptions = <double>[0.5, 1.0, 1.5, 2.0];
+  static const String _defaultSampleUrl =
+      'https://flutter.github.io/assets-for-api-docs/assets/videos/bee.mp4';
+
   late bool _isDark;
   double _scale = 1.0;
   double _splitRatio = 0.65;
   int _selectedClipIndex = 0;
   int _fitIndex = 0;
+  int _speedIndex = 1;
   bool _preferProcedural = false;
+  String _networkUrl = _defaultSampleUrl;
 
   BuiVideoPlayerController? _videoPlayerController;
   late final BuiProceduralVideoController _proceduralController;
@@ -200,6 +206,30 @@ class _BuiMediaExampleAppState extends State<BuiMediaExampleApp> {
       _recordDialog('Clip Loaded', clip.name, BuiIcons.sequence);
     });
     unawaited(_activeController.seekTo(clip.seekPosition));
+  }
+
+  void _setPlaybackSpeed(int index) {
+    final speed = _speedOptions[index];
+    setState(() => _speedIndex = index);
+    final videoPlayer = _videoPlayerController;
+    if (videoPlayer != null) {
+      unawaited(videoPlayer.setPlaybackSpeed(speed));
+    }
+  }
+
+  Future<void> _loadNetworkUrl([String? overrideUrl]) async {
+    final url = (overrideUrl ?? _networkUrl).trim();
+    if (url.isEmpty) return;
+    setState(() {
+      _preferProcedural = false;
+      _networkUrl = url;
+      _selectedFile = url;
+      _recordDialog('Open URL', url, BuiIcons.url);
+    });
+    final videoPlayer = _videoPlayerController;
+    if (videoPlayer != null) {
+      await videoPlayer.open(url, play: true);
+    }
   }
 
   Future<void> _openVideoFile() async {
@@ -338,12 +368,15 @@ class _BuiMediaExampleAppState extends State<BuiMediaExampleApp> {
       return 'Procedural Turntable';
     }
     final vp = _videoPlayerController;
-    if (vp == null || vp.isUsingFallback) {
+    if (vp == null) {
+      return 'video_player (Procedural Fallback)';
+    }
+    if (vp.isUsingFallback) {
       return kIsWeb
           ? 'video_player + Procedural Preview'
-          : 'video_player (Procedural Fallback)';
+          : 'video_player (${vp.backendName})';
     }
-    return 'video_player (Native)';
+    return 'video_player (${vp.backendName})';
   }
 
   @override
@@ -699,6 +732,27 @@ class _BuiMediaExampleAppState extends State<BuiMediaExampleApp> {
                       const BuiWeighted(
                         weight: 0,
                         child: BuiLabel(
+                          text: 'Playback Speed',
+                          icon: BuiIcons.time,
+                          dim: true,
+                        ),
+                      ),
+                      BuiWeighted(
+                        weight: 1,
+                        child: BuiEnumRow(
+                          items: const <String>['0.5x', '1.0x', '1.5x', '2.0x'],
+                          value: _speedIndex,
+                          onChanged: _setPlaybackSpeed,
+                        ),
+                      ),
+                    ],
+                  ),
+                  BuiRow(
+                    spacing: 8.0 * s,
+                    children: <Widget>[
+                      const BuiWeighted(
+                        weight: 0,
+                        child: BuiLabel(
                           text: 'Studio Dailies',
                           icon: BuiIcons.renderAnimation,
                           dim: true,
@@ -734,6 +788,7 @@ class _BuiMediaExampleAppState extends State<BuiMediaExampleApp> {
   ) {
     final s = metrics.scale;
     final ctrl = _activeController;
+    final vp = _videoPlayerController;
     final activeClip = _studioClips[_selectedClipIndex];
 
     return ColoredBox(
@@ -841,13 +896,76 @@ class _BuiMediaExampleAppState extends State<BuiMediaExampleApp> {
                     ),
                   ],
                 ),
+                const BuiSeparator(),
+                const BuiLabel(
+                  text: 'Network Stream (HTTP / HTTPS / RTSP / RTMP)',
+                  dim: true,
+                ),
+                BuiRow(
+                  spacing: 6.0 * s,
+                  children: <Widget>[
+                    BuiWeighted(
+                      weight: 1,
+                      child: BuiTextField(
+                        value: _networkUrl,
+                        placeholder: 'https://... or rtsp://...',
+                        icon: BuiIcons.url,
+                        live: true,
+                        onChanged: (String value) {
+                          setState(() => _networkUrl = value);
+                        },
+                        onSubmitted: (String value) {
+                          unawaited(_loadNetworkUrl(value));
+                        },
+                      ),
+                    ),
+                    BuiWeighted(
+                      weight: 0,
+                      child: SizedBox(
+                        width: 96.0 * s,
+                        child: BuiButton(
+                          text: 'Load URL',
+                          icon: BuiIcons.world,
+                          onPressed: () => unawaited(_loadNetworkUrl()),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ],
             ),
             BuiPanel(
               title: 'Playback & Stream Inspector',
               icon: BuiIcons.preferences,
               children: <Widget>[
-                _buildMetadataRow(theme, metrics, 'Backend', _backendBadgeText),
+                _buildMetadataRow(
+                  theme,
+                  metrics,
+                  'Backend',
+                  _preferProcedural
+                      ? 'Procedural Turntable'
+                      : (vp?.backendName ?? 'Procedural Fallback'),
+                ),
+                _buildMetadataRow(
+                  theme,
+                  metrics,
+                  'Native Plugin',
+                  (vp?.isNativeBackendRegistered ?? false)
+                      ? 'Registered'
+                      : 'Not Registered',
+                ),
+                _buildMetadataRow(
+                  theme,
+                  metrics,
+                  'Speed',
+                  '${(vp?.playbackSpeed ?? _speedOptions[_speedIndex]).toStringAsFixed(1)}x',
+                ),
+                _buildMetadataRow(
+                  theme,
+                  metrics,
+                  'Error Code',
+                  vp?.lastErrorCode ?? 'None',
+                ),
                 _buildMetadataRow(
                   theme,
                   metrics,

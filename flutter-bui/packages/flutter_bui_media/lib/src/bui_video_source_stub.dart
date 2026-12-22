@@ -19,7 +19,8 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 
 /// Parsed kind of media source accepted by `BuiVideoPlayerController.open`.
 enum BuiVideoSourceKind {
-  /// Network or browser URI (`http://`, `https://`, `blob:`, `data:`).
+  /// Network or streaming URI (`http://`, `https://`, `rtsp://`, `rtmp://`,
+  /// `blob:`, `data:`).
   network,
 
   /// Bundled Flutter asset (`asset:...`).
@@ -34,6 +35,8 @@ BuiVideoSourceKind classifyVideoSource(String source) {
   final lower = source.toLowerCase();
   if (lower.startsWith('http://') ||
       lower.startsWith('https://') ||
+      lower.startsWith('rtsp://') ||
+      lower.startsWith('rtmp://') ||
       lower.startsWith('blob:') ||
       lower.startsWith('data:')) {
     return BuiVideoSourceKind.network;
@@ -79,8 +82,8 @@ DataSource? tryCreatePortableVideoDataSource(String source) {
 }
 
 /// Web / Wasm stub factory that constructs a [DataSource] for network
-/// (`http://`, `https://`, `blob:`, `data:`) and `asset:` sources without
-/// importing `dart:io`.
+/// (`http://`, `https://`, `rtsp://`, `rtmp://`, `blob:`, `data:`) and
+/// `asset:` sources without importing `dart:io`.
 DataSource createVideoDataSource(String source) {
   final portable = tryCreatePortableVideoDataSource(source);
   if (portable != null) return portable;

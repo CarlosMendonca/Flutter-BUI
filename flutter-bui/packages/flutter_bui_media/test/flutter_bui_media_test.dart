@@ -64,6 +64,8 @@ class _FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   Completer<void>? seekCompleter;
   Completer<void>? setLoopingCompleter;
   Completer<void>? setVolumeCompleter;
+  Completer<void>? setPlaybackSpeedCompleter;
+  Object? setPlaybackSpeedError;
   Completer<void>? disposeCompleter;
   Size videoSize = const Size(1280, 720);
   int rotationCorrection;
@@ -80,6 +82,8 @@ class _FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   Duration lastPosition = Duration.zero;
   double? lastVolume;
   bool? lastLooping;
+  double? lastPlaybackSpeed;
+  int setPlaybackSpeedCalls = 0;
 
   @override
   Future<void> init() async {
@@ -191,6 +195,19 @@ class _FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   }
 
   @override
+  Future<void> setPlaybackSpeed(int playerId, double speed) async {
+    setPlaybackSpeedCalls++;
+    final completer = setPlaybackSpeedCompleter;
+    if (completer != null) {
+      await completer.future;
+    }
+    if (setPlaybackSpeedError != null) {
+      throw setPlaybackSpeedError!;
+    }
+    lastPlaybackSpeed = speed;
+  }
+
+  @override
   Widget buildViewWithOptions(VideoViewOptions options) =>
       _FakePlatformVideoView(playerId: options.playerId);
 
@@ -216,6 +233,18 @@ class _FakeVideoPlayerPlatform extends VideoPlayerPlatform {
   }
 }
 
+class VideoPlayerLinux extends _FakeVideoPlayerPlatform {
+  VideoPlayerLinux({super.createError});
+}
+
+class AVFoundationVideoPlayer extends _FakeVideoPlayerPlatform {}
+
+class WindowsVideoPlayer extends _FakeVideoPlayerPlatform {}
+
+class AndroidVideoPlayer extends _FakeVideoPlayerPlatform {}
+
+class VideoPlayerPlugin extends _FakeVideoPlayerPlatform {}
+
 void main() {
   group('Source URI classification & parsing', () {
     test('classifies network, asset, and local file sources', () {
@@ -225,6 +254,18 @@ void main() {
       );
       expect(
         stub_source_helper.classifyVideoSource('HTTP://example.com/clip.mp4'),
+        stub_source_helper.BuiVideoSourceKind.network,
+      );
+      expect(
+        stub_source_helper.classifyVideoSource(
+          'rtsp://camera.local:554/stream1',
+        ),
+        stub_source_helper.BuiVideoSourceKind.network,
+      );
+      expect(
+        stub_source_helper.classifyVideoSource(
+          'RTMP://ingest.example.com/live/studio',
+        ),
         stub_source_helper.BuiVideoSourceKind.network,
       );
       expect(
@@ -265,6 +306,18 @@ void main() {
       );
       expect(net.sourceType, DataSourceType.network);
       expect(net.uri, 'https://example.com/demo.mp4');
+
+      final rtsp = stub_source_helper.createVideoDataSource(
+        'rtsp://camera.local:554/stream',
+      );
+      expect(rtsp.sourceType, DataSourceType.network);
+      expect(rtsp.uri, 'rtsp://camera.local:554/stream');
+
+      final rtmp = io_source_helper.createVideoDataSource(
+        'rtmp://ingest.example.com/live/studio',
+      );
+      expect(rtmp.sourceType, DataSourceType.network);
+      expect(rtmp.uri, 'rtmp://ingest.example.com/live/studio');
 
       final asset = stub_source_helper.createVideoDataSource(
         'asset:assets/demo.mp4',
@@ -378,12 +431,16 @@ void main() {
         // Default placeholder VideoPlayerPlatform.instance throws UnimplementedError.
         final defaultController = BuiVideoPlayerController();
         addTearDown(defaultController.dispose);
+        expect(defaultController.isNativeBackendRegistered, isFalse);
+        expect(defaultController.backendName, 'Procedural Fallback');
         await defaultController.open(
           'https://example.com/default.mp4',
           play: false,
         );
         expect(defaultController.isUsingFallback, isTrue);
+        expect(defaultController.backendName, 'Procedural Fallback');
         expect(defaultController.lastError, isNotNull);
+        expect(defaultController.lastErrorCode, 'unimplemented');
 
         final missingController = BuiVideoPlayerController(
           platform: _FakeVideoPlayerPlatform(
@@ -400,6 +457,7 @@ void main() {
         expect(missingController.isInitialized, isFalse);
         expect(missingController.currentSource, 'https://example.com/clip.mp4');
         expect(missingController.lastError, isNotNull);
+        expect(missingController.lastErrorCode, 'missing_plugin');
 
         final platformErrController = BuiVideoPlayerController(
           platform: _FakeVideoPlayerPlatform(
@@ -411,6 +469,178 @@ void main() {
         await platformErrController.open('/tmp/unsupported.mkv', play: false);
         expect(platformErrController.isUsingFallback, isTrue);
         expect(platformErrController.lastError, 'Unable to open media source');
+        expect(platformErrController.lastErrorCode, 'UNSUPPORTED_CODEC');
+      },
+    );
+
+    test(
+      'preserves sanitized lastErrorCode and hides raw paths on missing_codec and gstreamer_error',
+      () async {
+        final missingCodecCtrl = BuiVideoPlayerController(
+          platform: VideoPlayerLinux(
+            createError: PlatformException(
+              code: 'missing_codec',
+              message:
+                  'GStreamer missing decoder for /home/secret/studio/shot.mkv',
+            ),
+          ),
+        );
+        addTearDown(missingCodecCtrl.dispose);
+
+        expect(missingCodecCtrl.isNativeBackendRegistered, isTrue);
+        await missingCodecCtrl.open(
+          '/home/secret/studio/shot.mkv',
+          play: false,
+        );
+        expect(missingCodecCtrl.isUsingFallback, isTrue);
+        expect(missingCodecCtrl.backendName, 'Procedural Fallback');
+        expect(missingCodecCtrl.lastErrorCode, 'missing_codec');
+        expect(
+          missingCodecCtrl.lastError,
+          'Required media codec plugin is missing on this system',
+        );
+        expect(missingCodecCtrl.lastError, isNot(contains('/home/secret')));
+
+        final gstErrCtrl = BuiVideoPlayerController(
+          platform: VideoPlayerLinux(
+            createError: PlatformException(
+              code: 'gstreamer_error',
+              message: 'Pipeline error on /var/private/clip.mp4',
+            ),
+          ),
+        );
+        addTearDown(gstErrCtrl.dispose);
+        await gstErrCtrl.open('/var/private/clip.mp4', play: false);
+        expect(gstErrCtrl.isUsingFallback, isTrue);
+        expect(gstErrCtrl.lastErrorCode, 'gstreamer_error');
+        expect(
+          gstErrCtrl.lastError,
+          'GStreamer backend error during media playback',
+        );
+        expect(gstErrCtrl.lastError, isNot(contains('/var/private')));
+
+        // Reject unsafe error codes containing paths/whitespace.
+        final unsafeCodeCtrl = BuiVideoPlayerController(
+          platform: _FakeVideoPlayerPlatform(
+            createError: PlatformException(
+              code: '/etc/passwd bad code',
+              message: 'raw path',
+            ),
+          ),
+        );
+        addTearDown(unsafeCodeCtrl.dispose);
+        await unsafeCodeCtrl.open('https://example.com/clip.mp4', play: false);
+        expect(unsafeCodeCtrl.isUsingFallback, isTrue);
+        expect(unsafeCodeCtrl.lastErrorCode, isNull);
+        expect(unsafeCodeCtrl.lastError, 'Unable to open media source');
+      },
+    );
+
+    test(
+      'reports isNativeBackendRegistered and backendName for federated backends',
+      () async {
+        final linuxBackend = VideoPlayerLinux();
+        final linuxCtrl = BuiVideoPlayerController(platform: linuxBackend);
+        addTearDown(linuxCtrl.dispose);
+        expect(linuxCtrl.isNativeBackendRegistered, isTrue);
+        expect(linuxCtrl.backendName, 'Procedural Fallback');
+
+        await linuxCtrl.open('rtsp://camera.local:554/stream', play: false);
+        expect(linuxCtrl.isUsingFallback, isFalse);
+        expect(linuxCtrl.backendName, 'GStreamer (video_player_linux)');
+
+        final backends = <({VideoPlayerPlatform platform, String expected})>[
+          (platform: AVFoundationVideoPlayer(), expected: 'AVFoundation'),
+          (platform: WindowsVideoPlayer(), expected: 'Media Foundation'),
+          (platform: AndroidVideoPlayer(), expected: 'ExoPlayer'),
+          (platform: VideoPlayerPlugin(), expected: 'HTML5 Video'),
+          (
+            platform: _FakeVideoPlayerPlatform(),
+            expected: '_FakeVideoPlayerPlatform',
+          ),
+        ];
+
+        for (final entry in backends) {
+          final ctrl = BuiVideoPlayerController(platform: entry.platform);
+          addTearDown(ctrl.dispose);
+          expect(ctrl.isNativeBackendRegistered, isTrue);
+          await ctrl.open('https://example.com/clip.mp4', play: false);
+          expect(ctrl.backendName, entry.expected);
+        }
+      },
+    );
+
+    test(
+      'setPlaybackSpeed validates, clamps, forwards, and guards fallback/UnimplementedError/dispose',
+      () async {
+        // Fallback mode stores clamped speed without throwing.
+        final fallbackCtrl = BuiVideoPlayerController();
+        addTearDown(fallbackCtrl.dispose);
+        expect(fallbackCtrl.playbackSpeed, 1.0);
+
+        await fallbackCtrl.setPlaybackSpeed(1.5);
+        expect(fallbackCtrl.playbackSpeed, 1.5);
+
+        await fallbackCtrl.setPlaybackSpeed(0.01);
+        expect(
+          fallbackCtrl.playbackSpeed,
+          BuiVideoPlayerController.minPlaybackSpeed,
+        );
+
+        await fallbackCtrl.setPlaybackSpeed(99.0);
+        expect(
+          fallbackCtrl.playbackSpeed,
+          BuiVideoPlayerController.maxPlaybackSpeed,
+        );
+
+        // Non-finite and non-positive speeds are safely ignored.
+        await fallbackCtrl.setPlaybackSpeed(0.0);
+        await fallbackCtrl.setPlaybackSpeed(-2.0);
+        await fallbackCtrl.setPlaybackSpeed(double.nan);
+        await fallbackCtrl.setPlaybackSpeed(double.infinity);
+        await fallbackCtrl.setPlaybackSpeed(double.negativeInfinity);
+        expect(
+          fallbackCtrl.playbackSpeed,
+          BuiVideoPlayerController.maxPlaybackSpeed,
+        );
+
+        // Active native backend forwards speed and applies stored speed on open.
+        final fakePlatform = _FakeVideoPlayerPlatform();
+        final ctrl = BuiVideoPlayerController(platform: fakePlatform);
+        addTearDown(ctrl.dispose);
+
+        await ctrl.setPlaybackSpeed(1.5);
+        await ctrl.open('https://example.com/clip.mp4', play: false);
+        expect(fakePlatform.lastPlaybackSpeed, closeTo(1.5, 1e-6));
+
+        await ctrl.setPlaybackSpeed(2.0);
+        expect(ctrl.playbackSpeed, closeTo(2.0, 1e-6));
+        expect(fakePlatform.lastPlaybackSpeed, closeTo(2.0, 1e-6));
+
+        await ctrl.setPlaybackSpeed(double.nan);
+        await ctrl.setPlaybackSpeed(-0.5);
+        expect(ctrl.playbackSpeed, closeTo(2.0, 1e-6));
+        expect(fakePlatform.lastPlaybackSpeed, closeTo(2.0, 1e-6));
+
+        // Backend throwing UnimplementedError is handled gracefully.
+        fakePlatform.setPlaybackSpeedError = UnimplementedError(
+          'speed unsupported',
+        );
+        await ctrl.setPlaybackSpeed(0.5);
+        expect(ctrl.playbackSpeed, closeTo(0.5, 1e-6));
+        expect(ctrl.isUsingFallback, isFalse);
+
+        // Async disposal during in-flight setPlaybackSpeed is safe.
+        final disposePlatform = _FakeVideoPlayerPlatform();
+        final disposeCtrl = BuiVideoPlayerController(platform: disposePlatform);
+        await disposeCtrl.open('https://example.com/speed.mp4', play: false);
+        final speedGate = Completer<void>();
+        disposePlatform.setPlaybackSpeedCompleter = speedGate;
+        final future = disposeCtrl.setPlaybackSpeed(2.0);
+        disposeCtrl.dispose();
+        speedGate.complete();
+        await future;
+        expect(disposePlatform.disposedPlayerIds, contains(1));
       },
     );
   });

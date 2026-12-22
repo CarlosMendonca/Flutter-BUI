@@ -23,8 +23,9 @@ export 'bui_video_source_stub.dart'
     show BuiVideoSourceKind, classifyVideoSource, stripAssetPrefix;
 
 /// Native IO factory that constructs a [DataSource] for network URIs
-/// (`http://`, `https://`, `blob:`, `data:`), `asset:` paths, `file://` URIs,
-/// and local OS file paths without requiring unconditional `dart:io` imports.
+/// (`http://`, `https://`, `rtsp://`, `rtmp://`, `blob:`, `data:`), `asset:`
+/// paths, `file://` URIs, and local OS file paths without requiring
+/// unconditional `dart:io` imports.
 DataSource createVideoDataSource(String source) {
   final portable = tryCreatePortableVideoDataSource(source);
   if (portable != null) return portable;

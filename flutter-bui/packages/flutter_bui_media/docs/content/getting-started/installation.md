@@ -86,7 +86,32 @@ class _MediaPlayerDemoState extends State<MediaPlayerDemo> {
 }
 ```
 
-## 3. Apple SwiftPM & macOS Sandbox Entitlements
+## 3. Optional Linux GStreamer Playback (`video_player_linux`)
+
+`flutter_bui_media` intentionally keeps Linux video playback **optional** so apps without GStreamer run cleanly with automatic `BuiProceduralVideoController` fallback.
+
+To enable native GStreamer video playback (OpenGL texture rendering with automatic pixel-buffer fallback) on Linux desktop, add `video_player_linux` to your **application's** `pubspec.yaml`—no Dart registration code is required because Flutter's federated `video_player` plugin mechanism registers `VideoPlayerLinux` automatically:
+
+```yaml
+dependencies:
+  flutter_bui: ^0.4.1
+  flutter_bui_media: ^0.4.1
+  # Optional Linux GStreamer federated backend:
+  # Once published to pub.dev:
+  video_player_linux: ^0.1.0
+```
+
+While testing against a local sibling checkout before `video_player_linux` is published to `pub.dev`, wire it with a `path:` dependency in your app's `pubspec.yaml` (never in a publishable library package):
+
+```yaml
+dependencies:
+  video_player_linux:
+    path: ../path/to/video_player_linux
+```
+
+Remove `video_player_linux` from your app's `pubspec.yaml` at any time to revert to automatic `BuiProceduralVideoController` fallback. At runtime, inspect `controller.isNativeBackendRegistered` and `controller.backendName` (reports `'GStreamer (video_player_linux)'` during active Linux playback).
+
+## 4. Apple SwiftPM & macOS Sandbox Entitlements
 
 All Apple plugins used by `flutter_bui_media` (`video_player_avfoundation`, `file_selector_macos`, `file_selector_ios`) ship native `Package.swift` manifests and build cleanly under Flutter's Swift Package Manager with **zero CocoaPods (`Podfile` / `Pods`)**.
 
@@ -102,7 +127,7 @@ If your macOS runner enables App Sandbox (`com.apple.security.app-sandbox`), add
 - `com.apple.security.files.user-selected.read-write` enables `BuiNativeFileDialog` open, save, and directory pickers.
 - `com.apple.security.network.client` enables streaming `https://` video sources with `BuiVideoPlayerController.open()`.
 
-## 4. Android & iOS Network Permissions
+## 5. Android & iOS Network Permissions
 
 - **Android**: Add `<uses-permission android:name="android.permission.INTERNET"/>` in `android/app/src/main/AndroidManifest.xml` when streaming remote `http://` or `https://` video URLs.
 - **iOS**: `https://` streams work out of the box with App Transport Security (ATS). Avoid plaintext `http://` URLs in production unless explicitly permitted in `Info.plist`.

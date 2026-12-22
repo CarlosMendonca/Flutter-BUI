@@ -41,6 +41,9 @@ void main() {
         expect(find.bySemanticsLabel('Select Folder...'), findsOneWidget);
         expect(find.bySemanticsLabel('Save Render...'), findsOneWidget);
         expect(find.bySemanticsLabel('Blender (.blend)'), findsOneWidget);
+        expect(find.bySemanticsLabel('Load URL'), findsOneWidget);
+        expect(find.bySemanticsLabel('1.5x'), findsOneWidget);
+        expect(find.text('Error Code'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         await tester.pumpWidget(const BuiMediaExampleApp(initialIsDark: false));
