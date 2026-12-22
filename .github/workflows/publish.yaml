@@ -164,6 +164,22 @@ jobs:
           VERSION: ${{ needs.validate.outputs.version }}
         run: |
           set -euo pipefail
+          if [[ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" || -z "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]]; then
+            echo "::error::Missing GitHub OIDC environment variables. Ensure 'id-token: write' permission is granted."
+            exit 1
+          fi
+          SEP='?'
+          if [[ "$ACTIONS_ID_TOKEN_REQUEST_URL" == *\?* ]]; then
+            SEP='&'
+          fi
+          OIDC_JSON="$(curl -fsSL \
+            -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            -H "Accept: application/json; api-version=2.0" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}${SEP}audience=https%3A%2F%2Fpub.dev")"
+          PUB_TOKEN="$(printf '%s' "$OIDC_JSON" | jq -er '.value')"
+          echo "::add-mask::${PUB_TOKEN}"
+          export PUB_TOKEN
+          flutter pub token add https://pub.dev --env-var PUB_TOKEN
           echo "Publishing ${PKG} ${VERSION} to pub.dev via OIDC..."
           cd "packages/${PKG}"
           flutter pub publish --force
