@@ -20,7 +20,7 @@ description: >-
   Companion media and native OS file-dialog package for flutter_bui,
   integrating video_player playback with automatic fallback and
   file_selector presets.
-version: 0.4.1
+version: 0.5.0
 homepage: https://github.com/CarlosMendonca/Flutter-BUI
 repository: https://github.com/CarlosMendonca/Flutter-BUI/tree/main/flutter-bui/packages/flutter_bui_media
 issue_tracker: https://github.com/CarlosMendonca/Flutter-BUI/issues

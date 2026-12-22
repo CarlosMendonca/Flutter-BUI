@@ -622,11 +622,12 @@ packages:
     source: hosted
     version: "2.12.6"
   video_player_linux:
-    dependency: "direct overridden"
+    dependency: transitive
     description:
-      path: "../../video_player_linux"
-      relative: true
-    source: path
+      name: video_player_linux
+      sha256: b5696e450ae83219a195d474683e837c1b279530199bad7cf61209082ed25060
+      url: "https://pub.dev"
+    source: hosted
     version: "0.1.0"
   video_player_platform_interface:
     dependency: transitive

@@ -20,7 +20,7 @@ description: >-
   Minimal runnable showcase app for flutter_bui_media demonstrating
   BuiVideoPlayerController, BuiVideo, and BuiNativeFileDialog.
 publish_to: none
-version: 0.4.1+1
+version: 0.5.0+1
 
 resolution: workspace
 
@@ -32,16 +32,13 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bui: ^0.4.1
-  flutter_bui_media: ^0.4.1
+  flutter_bui_media: ^0.5.0
   # Optional desktop federated video backends (Windows & Linux).
   # flutter_bui_media depends only on official flutter.dev plugins; apps opt
   # into Windows (Media Foundation) and Linux (GStreamer) backends here.
   # Remove either dependency to verify automatic fallback to
   # BuiProceduralVideoController on that desktop OS.
   video_player_win: ^3.3.2
-  # Before video_player_linux is published on pub.dev, copy
-  # flutter-bui/pubspec_overrides.yaml.example to
-  # flutter-bui/pubspec_overrides.yaml to resolve the local sibling repo.
   video_player_linux: ^0.1.0
 
 dev_dependencies:

@@ -7,10 +7,7 @@ Minimal runnable showcase for [`flutter_bui_media`](../README.md) demonstrating:
 
 ## Running
 
-Before `video_player_linux` is published on `pub.dev`, copy
-`flutter-bui/pubspec_overrides.yaml.example` to
-`flutter-bui/pubspec_overrides.yaml` (gitignored) to resolve a local sibling
-`../video_player_linux` checkout, then run:
+`video_player_linux: ^0.1.0` is resolved directly from [pub.dev](https://pub.dev/packages/video_player_linux):
 
 ```bash
 flutter run -d linux

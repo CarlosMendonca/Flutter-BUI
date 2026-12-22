@@ -15,8 +15,10 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-# Local development override for testing against an unpublished sibling
-# checkout of `video_player_linux` before it is published on pub.dev.
+# Local development override for testing against a local sibling checkout of
+# `video_player_linux`. `video_player_linux` is published on pub.dev
+# (https://pub.dev/packages/video_player_linux), so this override is only
+# needed for local development against an unreleased sibling checkout.
 # Copy this file to `flutter-bui/pubspec_overrides.yaml` (gitignored):
 #
 #   cp pubspec_overrides.yaml.example pubspec_overrides.yaml

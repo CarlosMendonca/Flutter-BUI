@@ -19,7 +19,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bui: ^0.4.1
-  flutter_bui_media: ^0.4.1
+  flutter_bui_media: ^0.5.0
 ```
 
 `flutter_bui_media` depends exclusively on official federated Flutter plugins (`video_player`, `video_player_platform_interface`, `file_selector`). macOS, iOS, Android, and Web work out of the box with no external FFmpeg, libmpv, or CocoaPods setup required; Windows and Linux opt into native playback with a 1-line federated backend in your application's `pubspec.yaml`.
@@ -90,24 +90,21 @@ class _MediaPlayerDemoState extends State<MediaPlayerDemo> {
 
 `flutter_bui_media` intentionally depends only on official `flutter.dev` plugins, keeping third-party desktop video backends **optional** so Windows and Linux apps without extra native dependencies run cleanly with automatic `BuiProceduralVideoController` fallback.
 
-To enable hardware-accelerated native playback on **Windows** (Media Foundation via `video_player_win`) and/or **Linux** (GStreamer with OpenGL texture rendering and automatic pixel-buffer fallback via `video_player_linux`), add the desired federated plugin directly to your **application's** `pubspec.yaml`—zero Dart registration code is required because Flutter's federated `video_player` plugin mechanism registers `WindowsVideoPlayer` and `VideoPlayerLinux` automatically:
+To enable hardware-accelerated native playback on **Windows** (Media Foundation via [`video_player_win`](https://pub.dev/packages/video_player_win)) and/or **Linux** (GStreamer with OpenGL texture rendering and automatic pixel-buffer fallback via [`video_player_linux`](https://pub.dev/packages/video_player_linux)), add the desired federated plugin directly to your **application's** `pubspec.yaml` (e.g., `flutter pub add video_player_linux`)—zero Dart registration code is required because Flutter's federated `video_player` plugin mechanism registers `WindowsVideoPlayer` and `VideoPlayerLinux` automatically:
+
+```bash
+flutter pub add video_player_linux
+```
+
+Or declare the optional desktop backends directly in `pubspec.yaml`:
 
 ```yaml
 dependencies:
   flutter_bui: ^0.4.1
-  flutter_bui_media: ^0.4.1
+  flutter_bui_media: ^0.5.0
   # Optional desktop federated video backends (Windows & Linux):
   video_player_win: ^3.3.2   # Windows (Media Foundation)
-  video_player_linux: ^0.1.0 # Linux (GStreamer; once published to pub.dev)
-```
-
-While testing against a local sibling checkout before `video_player_linux` is published to `pub.dev`, keep `video_player_linux: ^0.1.0` in your app's `pubspec.yaml` and copy `flutter-bui/pubspec_overrides.yaml.example` to a gitignored `pubspec_overrides.yaml`:
-
-```yaml
-# pubspec_overrides.yaml (gitignored)
-dependency_overrides:
-  video_player_linux:
-    path: ../../video_player_linux
+  video_player_linux: ^0.1.0 # Linux (GStreamer; https://pub.dev/packages/video_player_linux)
 ```
 
 Remove either dependency from your app's `pubspec.yaml` at any time to revert to automatic `BuiProceduralVideoController` fallback on that platform. At runtime, inspect `controller.isNativeBackendRegistered` and `controller.backendName` (reports `'Media Foundation (video_player_win)'` on Windows and `'GStreamer (video_player_linux)'` on Linux during active playback).
