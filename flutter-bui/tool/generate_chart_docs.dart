@@ -58,7 +58,7 @@ Future<void> main(List<String> args) async {
   final familiesSourceDir = p.join(chartsPkgDir, 'lib', 'src', 'families');
 
   stdout.writeln('Exporting live BuiChartRegistry catalog...');
-  final catalog = await _exportLiveCatalog(playgroundDir);
+  final catalog = await _exportLiveCatalog(workspaceRoot, playgroundDir);
 
   final families = (catalog['families'] as List<dynamic>)
       .cast<Map<String, dynamic>>();
@@ -245,18 +245,21 @@ String _resolveWorkspaceRoot() {
   );
 }
 
-Future<Map<String, dynamic>> _exportLiveCatalog(String playgroundDir) async {
+Future<Map<String, dynamic>> _exportLiveCatalog(
+  String workspaceRoot,
+  String playgroundDir,
+) async {
   final pubGet = await Process.run(
     'flutter',
     const <String>['pub', 'get'],
-    workingDirectory: playgroundDir,
+    workingDirectory: workspaceRoot,
     runInShell: Platform.isWindows,
   );
   if (pubGet.exitCode != 0) {
     stderr.write(pubGet.stdout);
     stderr.write(pubGet.stderr);
     throw StateError(
-      'flutter pub get in $playgroundDir failed with exit code '
+      'flutter pub get in $workspaceRoot failed with exit code '
       '${pubGet.exitCode}.',
     );
   }

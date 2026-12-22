@@ -25,6 +25,7 @@
 //   dart run tool/docs.dart serve <pkg> [--port 1313] [--skip-build]
 //   dart run tool/docs.dart stage-all [--port 8080] [--no-serve] [--base-path /Flutter-BUI] [--base-url <url>]
 //   dart run tool/docs.dart check [--skip-hugo-if-missing] [--license-only] [--tool-only]
+//   dart run tool/docs.dart bump <x.y.z>
 
 import 'dart:io';
 
@@ -32,6 +33,7 @@ import 'src/hugo.dart';
 import 'src/license_check.dart';
 import 'src/readme_preview.dart';
 import 'src/screenshots.dart';
+import 'src/version_sync.dart';
 import 'src/workspace.dart';
 
 Future<void> main(List<String> args) async {
@@ -61,6 +63,8 @@ Future<void> main(List<String> args) async {
         await runStageAll(workspaceRoot, rest);
       case 'check':
         await _runCheck(workspaceRoot, rest);
+      case 'bump':
+        await runBumpVersion(workspaceRoot, rest);
       default:
         stderr.writeln('Unknown subcommand: $command\n');
         _printUsage();
@@ -93,6 +97,7 @@ Future<void> _runCheck(String workspaceRoot, List<String> args) async {
   }
 
   if (!licenseOnly) {
+    await runVersionSyncCheck(workspaceRoot: workspaceRoot);
     await runHugoChecks(
       workspaceRoot: workspaceRoot,
       skipHugoIfMissing: skipHugoIfMissing,
@@ -129,7 +134,7 @@ Subcommands:
       rewritten to local paths and an interactive Dark/Light theme switcher.
 
   build-playground [pkg|all] [--base-href-prefix /Flutter-BUI]
-      Runs `flutter pub get` and `flutter build web --release --no-web-resources-cdn`
+      Runs `flutter pub get` once at the workspace root and `flutter build web --release --no-web-resources-cdn`
       inside packages/<pkg>/docs/playground/ with --base-href set to
       `<prefix>/<pkg>/playground/` (or `/playground/` when prefix is empty),
       then copies the web bundle into packages/<pkg>/docs/static/playground/.
@@ -144,9 +149,15 @@ Subcommands:
       serves build/docs_stage/ locally over HTTP.
 
   check [--skip-hugo-if-missing[=true|false]] [--license-only] [--tool-only]
-      Runs strict Hugo builds (`--gc --minify --panicOnWarning --printPathWarnings --noBuildLock`),
-      `bui_playground_shared` + all 4 package playground `flutter pub get && flutter analyze && flutter test`,
-      and workspace-wide license & hygiene checks.
+      Runs workspace version-sync checks, strict Hugo builds
+      (`--gc --minify --panicOnWarning --printPathWarnings --noBuildLock`),
+      workspace `flutter pub get` + `bui_playground_shared` & all 4 package playground
+      `flutter analyze && flutter test`, and workspace-wide license & hygiene checks.
+
+  bump <x.y.z>
+      Bumps all 4 publishable package versions, cross-package `^<x.y.z>`
+      constraints across packages/examples/playgrounds, and example app
+      versions (`<x.y.z>+1`), printing a reminder to update each CHANGELOG.md.
 
 Packages:
   ${kPackages.map((PackageInfo pkg) => pkg.name).join(', ')}

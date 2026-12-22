@@ -157,7 +157,6 @@ jobs:
       - name: Analyze and test bui_playground_shared
         working-directory: flutter-bui/tool/bui_playground_shared
         run: |
-          flutter pub get
           flutter analyze
           flutter test
 
@@ -166,3 +165,32 @@ jobs:
         env:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
         run: dart run tool/docs.dart check
+
+  downgrade-check:
+    name: Downgrade & Analyze (Lower Bounds)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: flutter-bui
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: 'stable'
+          cache: true
+
+      - name: Resolve lower-bound dependencies
+        run: flutter pub downgrade
+
+      - name: Analyze publishable packages at lower bounds
+        run: |
+          for pkg in flutter_bui flutter_bui_media flutter_bui_charts flutter_bui_panels; do
+            echo "=== Analyzing packages/${pkg} ==="
+            (cd "packages/${pkg}" && flutter analyze)
+          done

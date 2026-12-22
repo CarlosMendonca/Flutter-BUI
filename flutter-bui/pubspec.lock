@@ -422,7 +422,7 @@ packages:
     source: hosted
     version: "2.12.6"
   video_player_linux:
-    dependency: transitive
+    dependency: "direct overridden"
     description:
       path: "../../video_player_linux"
       relative: true

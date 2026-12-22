@@ -38,7 +38,7 @@ macOS, iOS, Android, and Web work out of the box via Flutter's official `video_p
 # Optional desktop backends (Windows & Linux)
 dependencies:
   video_player_win: ^3.3.2   # Windows (Media Foundation)
-  video_player_linux: ^0.1.0 # Linux (GStreamer; or use a local path: dependency)
+  video_player_linux: ^0.1.0 # Linux (GStreamer; see pubspec_overrides.yaml.example for local checkouts)
 ```
 
 ```dart
@@ -132,7 +132,7 @@ BuiApp(
 ## Good to know
 
 - **Cross-platform playback & automatic fallback**: `BuiVideoPlayerController` depends solely on Flutter's official `video_player` (`video_player_avfoundation` on macOS/iOS, `video_player_android` on Android, `video_player_web` on Web) and automatically detects optional federated desktop backends (`video_player_win` for Windows Media Foundation, `video_player_linux` for Linux GStreamer) when added to your app's `pubspec.yaml`—zero Dart wiring required. On platforms without a registered `VideoPlayerPlatform` (such as Windows without `video_player_win`, Linux without `video_player_linux`, or headless CI tests), it falls back cleanly to `BuiProceduralVideoController`, inspectable via `controller.isUsingFallback`, `controller.isNativeBackendRegistered`, `controller.backendName`, and `controller.lastErrorCode`.
-- **Optional desktop backends (`video_player_win` & `video_player_linux`)**: Add `video_player_win: ^3.3.2` (Windows Media Foundation) and/or `video_player_linux` (`^0.1.0` once published to `pub.dev`, or a local `path:` dependency while developing alongside a local checkout) directly to your **application's** `pubspec.yaml` for native desktop decoding. Omit either backend to keep automatic procedural fallback with zero third-party native media dependencies.
+- **Optional desktop backends (`video_player_win` & `video_player_linux`)**: Add `video_player_win: ^3.3.2` (Windows Media Foundation) and/or `video_player_linux: ^0.1.0` (Linux GStreamer; before it is published to `pub.dev`, copy `flutter-bui/pubspec_overrides.yaml.example` to `flutter-bui/pubspec_overrides.yaml` to resolve a local sibling checkout) directly to your **application's** `pubspec.yaml` for native desktop decoding. Omit either backend to keep automatic procedural fallback with zero third-party native media dependencies.
 - **100% CocoaPods-free Apple SwiftPM**: All native Apple plugins (`video_player_avfoundation`, `file_selector_macos`, and `file_selector_ios`) ship `Package.swift` manifests, so macOS and iOS apps depending on `flutter_bui_media` build cleanly with Flutter Swift Package Manager and zero CocoaPods (`Podfile` / `Pods`).
 - **macOS App Sandbox entitlements**: Add `com.apple.security.files.user-selected.read-write` and `com.apple.security.network.client` to `macos/Runner/DebugProfile.entitlements` and `Release.entitlements` when `com.apple.security.app-sandbox` is enabled (or disable sandboxing for non-App-Store desktop tools).
 - **Web & Wasm compatibility**: `BuiVideoPlayerController` never imports `dart:io` unconditionally—`http://`, `https://`, `rtsp://`, `rtmp://`, `blob:`, `data:`, and `asset:` sources are classified portably (with `http://`, `https://`, `blob:`, `data:`, and `asset:` played via `video_player_web` HTML5 `<video>`), while local filesystem paths cleanly fall back to `BuiProceduralVideoController` on Web/Wasm. `BuiNativeFileDialog` delegates to `file_selector`'s browser picker (directory selection is unsupported on Web).

@@ -49,6 +49,13 @@ Future<void> runBuildPlayground(String workspaceRoot, List<String> args) async {
   final targets = resolveTargetPackages(targetName);
   final normalizedPrefix = normalizeBasePath(baseHrefPrefix);
 
+  await runCheckedProcess(
+    executable: 'flutter',
+    arguments: const <String>['pub', 'get'],
+    workingDirectory: workspaceRoot,
+    label: 'flutter pub get (workspace)',
+  );
+
   for (final pkg in targets) {
     final baseHref = normalizedPrefix.isEmpty
         ? '/playground/'
@@ -57,6 +64,7 @@ Future<void> runBuildPlayground(String workspaceRoot, List<String> args) async {
       workspaceRoot: workspaceRoot,
       pkg: pkg,
       baseHref: baseHref,
+      runPubGet: false,
     );
   }
 
@@ -69,6 +77,7 @@ Future<void> buildPlayground({
   required String workspaceRoot,
   required PackageInfo pkg,
   required String baseHref,
+  bool runPubGet = true,
 }) async {
   final playgroundDir = pkg.playgroundDir(workspaceRoot);
   final pubspec = File(p.join(playgroundDir, 'pubspec.yaml'));
@@ -81,12 +90,14 @@ Future<void> buildPlayground({
 
   stdout.writeln('\n=== Playground: ${pkg.name} (base-href: $baseHref) ===');
 
-  await runCheckedProcess(
-    executable: 'flutter',
-    arguments: const <String>['pub', 'get'],
-    workingDirectory: playgroundDir,
-    label: 'flutter pub get (${pkg.name}/docs/playground)',
-  );
+  if (runPubGet) {
+    await runCheckedProcess(
+      executable: 'flutter',
+      arguments: const <String>['pub', 'get'],
+      workingDirectory: workspaceRoot,
+      label: 'flutter pub get (workspace)',
+    );
+  }
 
   await runCheckedProcess(
     executable: 'flutter',
@@ -297,6 +308,15 @@ Future<void> runStageAll(String workspaceRoot, List<String> args) async {
 
   await File(p.join(stageTargetDir.path, '.nojekyll')).writeAsString('');
 
+  if (!skipPlaygroundBuild) {
+    await runCheckedProcess(
+      executable: 'flutter',
+      arguments: const <String>['pub', 'get'],
+      workingDirectory: workspaceRoot,
+      label: 'flutter pub get (workspace)',
+    );
+  }
+
   for (final pkg in kPackages) {
     final hugoConfig = File(pkg.hugoConfigPath(workspaceRoot));
     if (!hugoConfig.existsSync()) {
@@ -312,6 +332,7 @@ Future<void> runStageAll(String workspaceRoot, List<String> args) async {
         workspaceRoot: workspaceRoot,
         pkg: pkg,
         baseHref: playgroundBaseHref,
+        runPubGet: false,
       );
     }
 
@@ -433,18 +454,21 @@ Future<void> runHugoChecks({
   }
 }
 
-/// Runs `flutter pub get && flutter analyze && flutter test` on the shared
-/// playground runtime and all 4 package playground apps.
+/// Runs workspace-root `flutter pub get` once, then `flutter analyze` and
+/// `flutter test` on the shared playground runtime and all 4 package playground
+/// apps.
 Future<void> runPlaygroundChecks({required String workspaceRoot}) async {
+  stdout.writeln('\n=== Workspace pub get ===');
+  await runCheckedProcess(
+    executable: 'flutter',
+    arguments: const <String>['pub', 'get'],
+    workingDirectory: workspaceRoot,
+    label: 'flutter pub get (workspace)',
+  );
+
   final sharedDir = p.join(workspaceRoot, 'tool', 'bui_playground_shared');
   if (File(p.join(sharedDir, 'pubspec.yaml')).existsSync()) {
     stdout.writeln('\n=== Playground shared analyze & test ===');
-    await runCheckedProcess(
-      executable: 'flutter',
-      arguments: const <String>['pub', 'get'],
-      workingDirectory: sharedDir,
-      label: 'flutter pub get (tool/bui_playground_shared)',
-    );
     await runCheckedProcess(
       executable: 'flutter',
       arguments: const <String>['analyze'],
@@ -469,12 +493,6 @@ Future<void> runPlaygroundChecks({required String workspaceRoot}) async {
       );
     }
     stdout.writeln('\n=== Playground analyze & test: ${pkg.name} ===');
-    await runCheckedProcess(
-      executable: 'flutter',
-      arguments: const <String>['pub', 'get'],
-      workingDirectory: playgroundDir,
-      label: 'flutter pub get (${pkg.name}/docs/playground)',
-    );
     await runCheckedProcess(
       executable: 'flutter',
       arguments: const <String>['analyze'],

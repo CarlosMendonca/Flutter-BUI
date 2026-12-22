@@ -27,12 +27,17 @@ environment:
 workspace:
   - packages/flutter_bui
   - packages/flutter_bui/example
+  - packages/flutter_bui/docs/playground
   - packages/flutter_bui_media
   - packages/flutter_bui_media/example
+  - packages/flutter_bui_media/docs/playground
   - packages/flutter_bui_charts
   - packages/flutter_bui_charts/example
+  - packages/flutter_bui_charts/docs/playground
   - packages/flutter_bui_panels
   - packages/flutter_bui_panels/example
+  - packages/flutter_bui_panels/docs/playground
+  - tool/bui_playground_shared
 
 dev_dependencies:
   flutter_lints: ^6.0.0

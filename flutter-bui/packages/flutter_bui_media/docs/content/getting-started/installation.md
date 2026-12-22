@@ -101,13 +101,13 @@ dependencies:
   video_player_linux: ^0.1.0 # Linux (GStreamer; once published to pub.dev)
 ```
 
-While testing against a local sibling checkout before `video_player_linux` is published to `pub.dev`, wire it with a `path:` dependency in your app's `pubspec.yaml` (never in a publishable library package):
+While testing against a local sibling checkout before `video_player_linux` is published to `pub.dev`, keep `video_player_linux: ^0.1.0` in your app's `pubspec.yaml` and copy `flutter-bui/pubspec_overrides.yaml.example` to a gitignored `pubspec_overrides.yaml`:
 
 ```yaml
-dependencies:
-  video_player_win: ^3.3.2
+# pubspec_overrides.yaml (gitignored)
+dependency_overrides:
   video_player_linux:
-    path: ../path/to/video_player_linux
+    path: ../../video_player_linux
 ```
 
 Remove either dependency from your app's `pubspec.yaml` at any time to revert to automatic `BuiProceduralVideoController` fallback on that platform. At runtime, inspect `controller.isNativeBackendRegistered` and `controller.backendName` (reports `'Media Foundation (video_player_win)'` on Windows and `'GStreamer (video_player_linux)'` on Linux during active playback).

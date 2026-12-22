@@ -39,11 +39,10 @@ dependencies:
   # Remove either dependency to verify automatic fallback to
   # BuiProceduralVideoController on that desktop OS.
   video_player_win: ^3.3.2
-  # Unreleased local sibling path for Linux; once published to pub.dev,
-  # replace with:
-  #   video_player_linux: ^0.1.0
-  video_player_linux:
-    path: ../../../../../video_player_linux
+  # Before video_player_linux is published on pub.dev, copy
+  # flutter-bui/pubspec_overrides.yaml.example to
+  # flutter-bui/pubspec_overrides.yaml to resolve the local sibling repo.
+  video_player_linux: ^0.1.0
 
 dev_dependencies:
   flutter_lints: ^6.0.0

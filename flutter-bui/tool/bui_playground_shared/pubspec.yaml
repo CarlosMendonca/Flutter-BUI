@@ -22,6 +22,8 @@ description: >-
 publish_to: none
 version: 0.1.0
 
+resolution: workspace
+
 environment:
   sdk: ^3.12.0
   flutter: '>=3.44.0'
@@ -29,8 +31,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  flutter_bui:
-    path: ../../packages/flutter_bui
+  flutter_bui: ^0.4.1
   web: ^1.1.0
 
 dev_dependencies:

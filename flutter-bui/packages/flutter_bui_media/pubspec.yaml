@@ -48,6 +48,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bui: ^0.4.1
+  # Intentionally kept even though lib/ imports only video_player_platform_interface
+  # (for is:wasm-ready + 6/6 platforms) so Flutter auto-registers avfoundation, android, and web.
   video_player: ^2.14.1
   video_player_platform_interface: ^6.9.0
 
