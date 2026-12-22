@@ -39,6 +39,7 @@ cd flutter-bui
 mise exec -- flutter pub get
 mise exec -- dart format --output=none --set-exit-if-changed tool packages
 mise exec -- dart analyze tool
+mise exec -- dart test tool/test
 (cd tool/bui_playground_shared && mise exec -- flutter pub get && mise exec -- flutter analyze && mise exec -- flutter test)
 (cd packages/flutter_bui && mise exec -- flutter analyze && mise exec -- flutter test)
 (cd packages/flutter_bui/example && mise exec -- flutter analyze && mise exec -- flutter test)

@@ -37,6 +37,7 @@ Run from `flutter-bui/`:
 mise exec -- flutter pub get
 mise exec -- dart format --output=none --set-exit-if-changed tool packages
 mise exec -- dart analyze tool
+mise exec -- dart test tool/test
 (cd tool/bui_playground_shared && mise exec -- flutter pub get && mise exec -- flutter analyze && mise exec -- flutter test)
 (cd packages/flutter_bui && mise exec -- flutter analyze && mise exec -- flutter test)
 (cd packages/flutter_bui/example && mise exec -- flutter analyze && mise exec -- flutter test)
@@ -48,3 +49,17 @@ mise exec -- dart analyze tool
 (cd packages/flutter_bui_panels/example && mise exec -- flutter analyze && mise exec -- flutter test)
 mise exec -- dart run tool/docs.dart check
 ```
+
+## 4. Independent Package Versioning & Publishing (`pub.dev` OIDC)
+
+All four publishable packages (`flutter_bui`, `flutter_bui_media`, `flutter_bui_charts`, `flutter_bui_panels`) are versioned and released independently:
+
+- **Bumping versions (from `flutter-bui/`):**
+  ```bash
+  mise exec -- dart run tool/docs.dart bump <pkg|all> <patch|minor|major|x.y.z> [--update-dependents]
+  ```
+  - Companion bumps (`flutter_bui_media`, `flutter_bui_charts`, `flutter_bui_panels`) touch only that package's `pubspec.yaml`, its `example/pubspec.yaml` (`<ver>+1`), and its `docs/playground/pubspec.yaml`.
+  - Core `flutter_bui` bumps update dependent `flutter_bui:` constraints only when the new version is incompatible with a dependent's existing semver range (e.g., `0.4.x` -> `0.5.0`) or when `--update-dependents` is passed.
+  - `bump all <x.y.z>` sets all 4 packages and cross-package constraints to `<x.y.z>` / `^<x.y.z>`; `bump all <patch|minor|major>` increments each package from its own version.
+- **Verification:** Add the matching `## <version>` heading to each bumped package's `CHANGELOG.md`, run `mise exec -- flutter pub get`, and run `mise exec -- dart run tool/docs.dart check` (verifies semver-range compatibility across the workspace, example base versions, and strict per-package changelog matching).
+- **Publishing:** Push a per-package release tag `<pkg>-v<version>` (e.g., `flutter_bui-v0.4.2`, `flutter_bui_media-v0.5.0`) to trigger `.github/workflows/publish.yaml`, which validates the tag against `pubspec.yaml` and `CHANGELOG.md`, runs workspace/package checks and `flutter pub publish --dry-run`, then awaits approval in the `pub-dev` GitHub Environment before publishing via `pub.dev` OIDC (`CarlosMendonca/Flutter-BUI`, tag pattern `<pkg>-v{{version}}`, environment `pub-dev`).

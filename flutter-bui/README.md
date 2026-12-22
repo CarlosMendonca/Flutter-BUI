@@ -40,6 +40,7 @@ dart run tool/generate_from_bui.dart ../BUI
 
 # Analyze & test every workspace member
 dart analyze tool
+dart test tool/test
 (cd packages/flutter_bui && flutter analyze && flutter test)
 (cd packages/flutter_bui/example && flutter analyze && flutter test)
 (cd packages/flutter_bui_media && flutter analyze && flutter test)

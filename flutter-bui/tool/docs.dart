@@ -25,7 +25,7 @@
 //   dart run tool/docs.dart serve <pkg> [--port 1313] [--skip-build]
 //   dart run tool/docs.dart stage-all [--port 8080] [--no-serve] [--base-path /Flutter-BUI] [--base-url <url>]
 //   dart run tool/docs.dart check [--skip-hugo-if-missing] [--license-only] [--tool-only]
-//   dart run tool/docs.dart bump <x.y.z>
+//   dart run tool/docs.dart bump <pkg|all> <patch|minor|major|x.y.z> [--update-dependents]
 
 import 'dart:io';
 
@@ -154,10 +154,13 @@ Subcommands:
       workspace `flutter pub get` + `bui_playground_shared` & all 4 package playground
       `flutter analyze && flutter test`, and workspace-wide license & hygiene checks.
 
-  bump <x.y.z>
-      Bumps all 4 publishable package versions, cross-package `^<x.y.z>`
-      constraints across packages/examples/playgrounds, and example app
-      versions (`<x.y.z>+1`), printing a reminder to update each CHANGELOG.md.
+  bump <pkg|all> <patch|minor|major|x.y.z> [--update-dependents]
+      Bumps one publishable package or all 4 packages using a relative semver
+      increment (`patch`, `minor`, `major`) or an explicit `<x.y.z>` version.
+      Updates each bumped package's own example (`<ver>+1`) and playground,
+      and auto-updates dependent `flutter_bui:` constraints whenever a core
+      bump is incompatible (or when `--update-dependents` / `bump all <x.y.z>`
+      is specified), printing affected CHANGELOG and `git tag` next steps.
 
 Packages:
   ${kPackages.map((PackageInfo pkg) => pkg.name).join(', ')}

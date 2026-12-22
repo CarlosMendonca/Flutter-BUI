@@ -60,6 +60,9 @@ jobs:
       - name: Analyze workspace tools
         run: dart analyze tool
 
+      - name: Test workspace tools
+        run: dart test tool/test
+
       - name: Analyze and test flutter_bui
         run: |
           cd packages/flutter_bui

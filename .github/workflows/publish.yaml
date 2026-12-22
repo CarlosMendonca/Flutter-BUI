@@ -1,0 +1,169 @@
+# Copyright 2026 Carlos Mendonça
+#
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# Automated pub.dev OIDC publishing with 1-click GitHub Environment approval:
+#   - GitHub Repository Settings -> Environments -> `pub-dev` (enable Required
+#     Reviewers and restrict deployment branches/tags to release tags).
+#   - pub.dev Package Admin -> Automated publishing (per package):
+#       Repository:  CarlosMendonca/Flutter-BUI
+#       Tag pattern: <pkg>-v{{version}}
+#                    (flutter_bui-v{{version}}, flutter_bui_media-v{{version}},
+#                     flutter_bui_charts-v{{version}}, flutter_bui_panels-v{{version}})
+#       Environment: pub-dev
+
+name: Publish Package to pub.dev
+
+on:
+  push:
+    tags:
+      - 'flutter_bui-v*'
+      - 'flutter_bui_media-v*'
+      - 'flutter_bui_charts-v*'
+      - 'flutter_bui_panels-v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Validate & Dry-Run
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    outputs:
+      package: ${{ steps.tag.outputs.package }}
+      version: ${{ steps.tag.outputs.version }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Parse and validate release tag
+        id: tag
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$GITHUB_REF_NAME" =~ ^(flutter_bui|flutter_bui_media|flutter_bui_charts|flutter_bui_panels)-v([0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?)$ ]]; then
+            echo "::error::Invalid release tag '$GITHUB_REF_NAME'. Expected '<pkg>-v<semver>' for one of the 4 publishable packages."
+            exit 1
+          fi
+
+          PKG="${BASH_REMATCH[1]}"
+          TAG_VERSION="${BASH_REMATCH[2]}"
+          PUBSPEC="flutter-bui/packages/${PKG}/pubspec.yaml"
+          CHANGELOG="flutter-bui/packages/${PKG}/CHANGELOG.md"
+
+          if [[ ! -f "$PUBSPEC" ]]; then
+            echo "::error::Missing $PUBSPEC"
+            exit 1
+          fi
+          if [[ ! -f "$CHANGELOG" ]]; then
+            echo "::error::Missing $CHANGELOG"
+            exit 1
+          fi
+
+          PUBSPEC_VERSION="$(awk '/^version:[[:space:]]*/ { sub(/^version:[[:space:]]*/, ""); sub(/[[:space:]]*#.*/, ""); gsub(/[[:space:]]+$/, ""); print; exit }' "$PUBSPEC" | tr -d '\r')"
+          if [[ "$PUBSPEC_VERSION" != "$TAG_VERSION" ]]; then
+            echo "::error::Tag version '$TAG_VERSION' does not match $PUBSPEC version '$PUBSPEC_VERSION'."
+            exit 1
+          fi
+
+          CHANGELOG_VERSION="$(awk '/^##[[:space:]]+/ { print $2; exit }' "$CHANGELOG" | tr -d '\r')"
+          if [[ "$CHANGELOG_VERSION" != "$TAG_VERSION" ]]; then
+            echo "::error::Tag version '$TAG_VERSION' does not match top heading '## $CHANGELOG_VERSION' in $CHANGELOG."
+            exit 1
+          fi
+
+          echo "package=${PKG}" >> "$GITHUB_OUTPUT"
+          echo "version=${TAG_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "Validated release tag ${GITHUB_REF_NAME} (${PKG} ${TAG_VERSION})."
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: 'stable'
+          cache: true
+
+      - name: Fetch workspace dependencies
+        working-directory: flutter-bui
+        run: flutter pub get
+
+      - name: Run workspace version-sync, playground & license checks
+        working-directory: flutter-bui
+        run: dart run tool/docs.dart check --skip-hugo-if-missing
+
+      - name: Analyze and test package
+        working-directory: flutter-bui
+        env:
+          PKG: ${{ steps.tag.outputs.package }}
+        run: |
+          set -euo pipefail
+          cd "packages/${PKG}"
+          flutter analyze
+          flutter test
+
+      - name: Dry-run pub.dev publish
+        working-directory: flutter-bui
+        env:
+          PKG: ${{ steps.tag.outputs.package }}
+        run: |
+          set -euo pipefail
+          cd "packages/${PKG}"
+          flutter pub publish --dry-run
+
+  publish:
+    name: Publish to pub.dev (OIDC)
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: pub-dev
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: 'stable'
+          cache: true
+
+      - name: Fetch workspace dependencies
+        working-directory: flutter-bui
+        run: flutter pub get
+
+      - name: Publish package to pub.dev
+        working-directory: flutter-bui
+        env:
+          PKG: ${{ needs.validate.outputs.package }}
+          VERSION: ${{ needs.validate.outputs.version }}
+        run: |
+          set -euo pipefail
+          echo "Publishing ${PKG} ${VERSION} to pub.dev via OIDC..."
+          cd "packages/${PKG}"
+          flutter pub publish --force
