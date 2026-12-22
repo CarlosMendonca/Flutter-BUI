@@ -28,7 +28,7 @@ Foundation.
 Each publishable package also ships its own `THIRD_PARTY_NOTICES.md` detailing package-specific assets and runtime dependencies:
 
 - [`flutter-bui/packages/flutter_bui/THIRD_PARTY_NOTICES.md`](flutter-bui/packages/flutter_bui/THIRD_PARTY_NOTICES.md)
-- [`flutter-bui/packages/flutter_bui_media/THIRD_PARTY_NOTICES.md`](flutter-bui/packages/flutter_bui_media/THIRD_PARTY_NOTICES.md) (includes runtime pub plugin attributions for `video_player`, `video_player_platform_interface`, `video_player_win`, and `file_selector`)
+- [`flutter-bui/packages/flutter_bui_media/THIRD_PARTY_NOTICES.md`](flutter-bui/packages/flutter_bui_media/THIRD_PARTY_NOTICES.md) (includes runtime pub plugin attributions for `video_player`, `video_player_platform_interface`, and `file_selector`)
 - [`flutter-bui/packages/flutter_bui_charts/THIRD_PARTY_NOTICES.md`](flutter-bui/packages/flutter_bui_charts/THIRD_PARTY_NOTICES.md)
 - [`flutter-bui/packages/flutter_bui_panels/THIRD_PARTY_NOTICES.md`](flutter-bui/packages/flutter_bui_panels/THIRD_PARTY_NOTICES.md)
 

@@ -7,7 +7,7 @@ cascade:
 
 Optional hardware-accelerated video playback and native OS file-dialog companion package for **`flutter_bui`**.
 
-`flutter_bui_media` pairs Flutter's official `video_player` (`VideoPlayerPlatform.instance`) and `video_player_win` with automatic `BuiProceduralVideoController` fallback, alongside Blender-preset `file_selector` wrappers — 100% Apple SwiftPM native with zero CocoaPods dependencies.
+`flutter_bui_media` pairs Flutter's official `video_player` (`VideoPlayerPlatform.instance`, plus optional `video_player_win` and `video_player_linux` desktop backends) with automatic `BuiProceduralVideoController` fallback, alongside Blender-preset `file_selector` wrappers — 100% Apple SwiftPM native with zero CocoaPods dependencies.
 
 <div class="site-actions">
   {{< action-button href="getting-started/installation/" label="Get Started" variant="primary" >}}
@@ -25,8 +25,8 @@ Optional hardware-accelerated video playback and native OS file-dialog companion
 
 ## Highlights
 
-- **Direct `VideoPlayerPlatform.instance` integration** — drives `video_player_avfoundation` (macOS/iOS via SwiftPM), `video_player_win` (Windows Media Foundation), `video_player_android` (ExoPlayer), and `video_player_web` (HTML5 `<video>`) with zero unconditional `dart:io` imports, making it Web and Wasm safe.
-- **Automatic procedural fallback** — seamlessly switches to `BuiProceduralVideoController` on Linux desktop without a custom `VideoPlayerPlatform`, in headless CI widget tests, or when a source fails to decode.
+- **Direct `VideoPlayerPlatform.instance` integration** — drives official `video_player_avfoundation` (macOS/iOS via SwiftPM), `video_player_android` (ExoPlayer), and `video_player_web` (HTML5 `<video>`) out of the box, plus optional `video_player_win` (Windows Media Foundation) and `video_player_linux` (GStreamer) desktop backends, with zero unconditional `dart:io` imports, making it Web and Wasm safe.
+- **Automatic procedural fallback** — seamlessly switches to `BuiProceduralVideoController` on Windows without `video_player_win`, Linux desktop without `video_player_linux` (or another custom `VideoPlayerPlatform`), in headless CI widget tests, or when a source fails to decode.
 - **Studio-ready native OS file dialogs** — `BuiNativeFileDialog` wraps `package:file_selector` with null-byte/whitespace sanitization and five curated `BuiFileTypeGroup` presets (`blenderFiles`, `threeDAssets`, `images`, `videos`, `pythonScripts`).
 - **Blender 5.x Dark & Light theme parity** — pairs directly with `BuiVideo` transport chrome and inherits active `BuiApp` / `BuiScope` metrics and themes.
 

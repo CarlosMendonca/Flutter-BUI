@@ -19,10 +19,10 @@
 /// companion package for `flutter_bui`.
 ///
 /// Exports [BuiVideoPlayerController] (driving `VideoPlayerPlatform.instance`
-/// across official federated backends plus optional Linux GStreamer playback
-/// when `video_player_linux` is added to an application's `pubspec.yaml`, with
-/// automatic `BuiProceduralVideoController` fallback) alongside
-/// [BuiNativeFileDialog] and [BuiFileTypeGroup].
+/// across official federated backends plus optional desktop backends when
+/// `video_player_win` or `video_player_linux` is added to an application's
+/// `pubspec.yaml`, with automatic `BuiProceduralVideoController` fallback)
+/// alongside [BuiNativeFileDialog] and [BuiFileTypeGroup].
 library;
 
 export 'src/bui_native_file_dialog.dart'

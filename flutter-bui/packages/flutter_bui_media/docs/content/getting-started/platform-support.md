@@ -12,7 +12,7 @@ weight: 2
 | :--- | :--- | :--- | :--- |
 | **macOS** | `video_player_avfoundation` (AVFoundation) | `file_selector_macos` (NSOpenPanel / NSSavePanel) | 100% SwiftPM — zero CocoaPods. Requires sandbox entitlements when sandboxed. |
 | **iOS** | `video_player_avfoundation` (AVFoundation) | `file_selector_ios` (UIDocumentPicker) | 100% SwiftPM — zero CocoaPods. `saveFile` / `selectDirectory` may return `null` where unsupported by iOS. |
-| **Windows** | `video_player_win` (Windows Media Foundation) | `file_selector_windows` (IFileDialog) | Native Media Foundation H.264/MP4 decoding; no external DLL bundling needed. |
+| **Windows** | Optional `video_player_win` (Windows Media Foundation) or automatic `BuiProceduralVideoController` fallback | `file_selector_windows` (IFileDialog) | Add `video_player_win: ^3.3.2` to app `pubspec.yaml` for native Media Foundation playback (zero Dart wiring); omit for automatic fallback without `MissingPluginException`. |
 | **Android** | `video_player_android` (Media3 ExoPlayer) | `file_selector_android` (Storage Access Framework) | Hardware-accelerated ExoPlayer texture view. Add `INTERNET` permission for network streams. |
 | **Web / Wasm** | `video_player_web` (HTML5 `<video>`) | `file_selector_web` (Browser `<input type="file">`) | Supports `http://`, `https://`, `blob:`, `data:`, and `asset:`. Local filesystem paths fall back cleanly to `BuiProceduralVideoController`. |
 | **Linux** | Optional `video_player_linux` (GStreamer) or automatic `BuiProceduralVideoController` fallback | `file_selector_linux` (GTK / XDG Desktop Portal) | Add `video_player_linux` to app `pubspec.yaml` for native GStreamer playback (zero Dart wiring); omit for automatic fallback without `MissingPluginException`. |
@@ -23,9 +23,14 @@ weight: 2
 
 `flutter_bui_media` drives Flutter's official `video_player_avfoundation` backend via `VideoPlayerPlatform.instance` and uses `file_selector_macos` / `file_selector_ios` for OS pickers. Because every native Apple plugin includes a `Package.swift` manifest, Flutter projects build with Swift Package Manager and require no CocoaPods installation.
 
-### Windows (Windows Media Foundation)
+### Windows Desktop & Optional `video_player_win` (Media Foundation)
 
-`video_player_win` registers itself as the Windows `VideoPlayerPlatform` implementation using Windows Media Foundation. `BuiVideoPlayerController` automatically handles texture creation, volume, looping, rotation correction, and clean teardown on `dispose()`.
+Flutter's official `video_player` package does not ship a built-in Windows backend. `flutter_bui_media` supports both zero-dependency fallback and 1-line opt-in federated Media Foundation playback on Windows:
+
+1. **Optional `video_player_win` (zero Dart wiring)**: Add `video_player_win: ^3.3.2` to your **application's** `pubspec.yaml`. Flutter's federated plugin registrant automatically registers `WindowsVideoPlayer` with `VideoPlayerPlatform.instance` using Windows Media Foundation (no external DLL bundling needed). `BuiVideoPlayerController` immediately handles texture creation, volume, looping, rotation correction, and clean teardown on `dispose()`, reporting `controller.isNativeBackendRegistered == true` and `controller.backendName == 'Media Foundation (video_player_win)'`.
+2. **Zero-crash automatic fallback**: Without `video_player_win`, calling `open()` or `openAsset()` catches `MissingPluginException` / `UnimplementedError` and activates `BuiProceduralVideoController` automatically, setting `controller.isUsingFallback == true`, `controller.backendName == 'Procedural Fallback'`, and populating `controller.lastError` and `controller.lastErrorCode`.
+
+Native Windows file dialogs (`openFile`, `openFiles`, `saveFile`, `selectDirectory`) work out of the box via `file_selector_windows` (`IFileDialog`).
 
 ### Android (ExoPlayer)
 
@@ -54,8 +59,9 @@ import 'package:video_player_platform_interface/video_player_platform_interface.
 
 void main() {
   // Optional: register a custom VideoPlayerPlatform backend if not using
-  // federated plugin auto-registration (such as video_player_linux):
-  // VideoPlayerPlatform.instance = MyLinuxVideoPlayerPlatform();
+  // federated plugin auto-registration (such as video_player_win or
+  // video_player_linux):
+  // VideoPlayerPlatform.instance = MyDesktopVideoPlayerPlatform();
   runApp(const BuiApp(home: MediaPlayerDemo()));
 }
 ```

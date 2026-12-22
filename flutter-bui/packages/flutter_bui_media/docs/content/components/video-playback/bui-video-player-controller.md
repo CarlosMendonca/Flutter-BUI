@@ -4,11 +4,11 @@ description: Hardware-accelerated VideoPlayerPlatform controller for BuiVideo wi
 weight: 1
 ---
 
-`BuiVideoPlayerController` extends `BuiVideoController` to provide hardware-accelerated video playback through `VideoPlayerPlatform.instance` (`video_player` + `video_player_win`, plus optional `video_player_linux` GStreamer playback on Linux) with automatic fallback to `BuiProceduralVideoController`.
+`BuiVideoPlayerController` extends `BuiVideoController` to provide hardware-accelerated video playback through `VideoPlayerPlatform.instance` (official `video_player` on macOS, iOS, Android, and Web, plus optional `video_player_win` on Windows and `video_player_linux` on Linux) with automatic fallback to `BuiProceduralVideoController`.
 
 ## Procedural Fallback Preview
 
-When constructed without a `source` — or whenever the host runtime has no registered `VideoPlayerPlatform` implementation (such as Linux desktop without a custom backend or headless widget tests) — `BuiVideoPlayerController` activates `BuiProceduralVideoController` automatically. You can customize the fallback preview's duration, resolution, title, and frame rate via `fallbackDuration`, `fallbackVideoSize`, `fallbackTitle`, and `fallbackFps`, and inspect `isUsingFallback` at runtime.
+When constructed without a `source` — or whenever the host runtime has no registered `VideoPlayerPlatform` implementation (such as Windows without `video_player_win`, Linux desktop without `video_player_linux`, or headless widget tests) — `BuiVideoPlayerController` activates `BuiProceduralVideoController` automatically. You can customize the fallback preview's duration, resolution, title, and frame rate via `fallbackDuration`, `fallbackVideoSize`, `fallbackTitle`, and `fallbackFps`, and inspect `isUsingFallback` at runtime.
 
 {{< flutter-preview route="/video/fallback" height="390px" title="Procedural Fallback Preview" mode="auto" >}}
 ```dart
@@ -99,7 +99,7 @@ await controller.open('/renders/sh042/turntable_v03.mp4', play: true);
 | :--- | :--- | :--- |
 | `isUsingFallback` | `bool` | `true` when playback is currently driven by `BuiProceduralVideoController`. |
 | `isNativeBackendRegistered` | `bool` | `true` when a concrete federated `VideoPlayerPlatform` backend (not the default placeholder implementation) is registered. |
-| `backendName` | `String` | Human-readable label for the active backend (e.g. `'GStreamer (video_player_linux)'`, `'AVFoundation'`, `'Media Foundation'`, `'ExoPlayer'`, `'HTML5 Video'`, or `'Procedural Fallback'`). |
+| `backendName` | `String` | Human-readable label for the active backend (e.g. `'GStreamer (video_player_linux)'`, `'Media Foundation (video_player_win)'`, `'AVFoundation'`, `'ExoPlayer'`, `'HTML5 Video'`, or `'Procedural Fallback'`). |
 | `isInitialized` | `bool` | `true` when a native `VideoPlayerPlatform` player is initialized and active (not using fallback). |
 | `playerId` | `int?` | Active platform texture/player ID when native playback is active, or `null` in fallback mode. |
 | `currentSource` | `String?` | Most recently requested source URI, `asset:` label, or file path, if any. |

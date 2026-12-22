@@ -2,7 +2,7 @@
 
 <p align="center">
   Optional hardware-accelerated video playback and native OS file-dialog companion package for <a href="https://pub.dev/packages/flutter_bui">flutter_bui</a>.<br>
-  Pairs SwiftPM-native <code>BuiVideoPlayerController</code> (<code>video_player</code> + <code>video_player_win</code>, with automatic procedural fallback) and Blender-preset <code>BuiNativeFileDialog</code> wrappers.
+  Pairs SwiftPM-native <code>BuiVideoPlayerController</code> (official <code>video_player</code> + optional Windows/Linux desktop backends, with automatic procedural fallback) and Blender-preset <code>BuiNativeFileDialog</code> wrappers.
 </p>
 
 <p align="center">
@@ -30,6 +30,15 @@
 
 ```bash
 flutter pub add flutter_bui flutter_bui_media
+```
+
+macOS, iOS, Android, and Web work out of the box via Flutter's official `video_player` plugin. For native desktop playback on Windows or Linux, add the optional 1-line federated backend directly to your **application's** `pubspec.yaml` (zero Dart wiring required):
+
+```yaml
+# Optional desktop backends (Windows & Linux)
+dependencies:
+  video_player_win: ^3.3.2   # Windows (Media Foundation)
+  video_player_linux: ^0.1.0 # Linux (GStreamer; or use a local path: dependency)
 ```
 
 ```dart
@@ -122,8 +131,8 @@ BuiApp(
 
 ## Good to know
 
-- **Cross-platform playback & automatic fallback**: `BuiVideoPlayerController` wraps Flutter's official `video_player` (`video_player_avfoundation` on macOS/iOS, `video_player_android` on Android, `video_player_web` on Web) plus `video_player_win` (Windows Media Foundation), and automatically detects optional federated Linux backends such as `video_player_linux` (GStreamer) when added to your app's `pubspec.yaml`—zero Dart wiring required. On platforms without a registered `VideoPlayerPlatform` (such as Linux desktop without `video_player_linux` or headless CI tests), it falls back cleanly to `BuiProceduralVideoController`, inspectable via `controller.isUsingFallback`, `controller.isNativeBackendRegistered`, `controller.backendName`, and `controller.lastErrorCode`.
-- **Optional Linux GStreamer backend (`video_player_linux`)**: To enable hardware-accelerated OpenGL / GStreamer playback on Linux desktop, add `video_player_linux` directly to your **application's** `pubspec.yaml` (`video_player_linux: ^0.1.0` once published to `pub.dev`, or a local `path:` dependency while developing alongside a local checkout). Omit it to keep automatic procedural fallback with zero native Linux media dependencies.
+- **Cross-platform playback & automatic fallback**: `BuiVideoPlayerController` depends solely on Flutter's official `video_player` (`video_player_avfoundation` on macOS/iOS, `video_player_android` on Android, `video_player_web` on Web) and automatically detects optional federated desktop backends (`video_player_win` for Windows Media Foundation, `video_player_linux` for Linux GStreamer) when added to your app's `pubspec.yaml`—zero Dart wiring required. On platforms without a registered `VideoPlayerPlatform` (such as Windows without `video_player_win`, Linux without `video_player_linux`, or headless CI tests), it falls back cleanly to `BuiProceduralVideoController`, inspectable via `controller.isUsingFallback`, `controller.isNativeBackendRegistered`, `controller.backendName`, and `controller.lastErrorCode`.
+- **Optional desktop backends (`video_player_win` & `video_player_linux`)**: Add `video_player_win: ^3.3.2` (Windows Media Foundation) and/or `video_player_linux` (`^0.1.0` once published to `pub.dev`, or a local `path:` dependency while developing alongside a local checkout) directly to your **application's** `pubspec.yaml` for native desktop decoding. Omit either backend to keep automatic procedural fallback with zero third-party native media dependencies.
 - **100% CocoaPods-free Apple SwiftPM**: All native Apple plugins (`video_player_avfoundation`, `file_selector_macos`, and `file_selector_ios`) ship `Package.swift` manifests, so macOS and iOS apps depending on `flutter_bui_media` build cleanly with Flutter Swift Package Manager and zero CocoaPods (`Podfile` / `Pods`).
 - **macOS App Sandbox entitlements**: Add `com.apple.security.files.user-selected.read-write` and `com.apple.security.network.client` to `macos/Runner/DebugProfile.entitlements` and `Release.entitlements` when `com.apple.security.app-sandbox` is enabled (or disable sandboxing for non-App-Store desktop tools).
 - **Web & Wasm compatibility**: `BuiVideoPlayerController` never imports `dart:io` unconditionally—`http://`, `https://`, `rtsp://`, `rtmp://`, `blob:`, `data:`, and `asset:` sources are classified portably (with `http://`, `https://`, `blob:`, `data:`, and `asset:` played via `video_player_web` HTML5 `<video>`), while local filesystem paths cleanly fall back to `BuiProceduralVideoController` on Web/Wasm. `BuiNativeFileDialog` delegates to `file_selector`'s browser picker (directory selection is unsupported on Web).
@@ -132,7 +141,7 @@ BuiApp(
 
 ## Credits
 
-`flutter_bui_media` is part of an experimental port created using Gemini models to bring **[BUI](https://github.com/ppmpreetham/BUI)** by Preetham ([bui.preetham.top](https://bui.preetham.top)) to 100% native Dart and Flutter, inspired by Blender's user interface design, and builds on Flutter's [`video_player`](https://pub.dev/packages/video_player), [`video_player_win`](https://pub.dev/packages/video_player_win), and [`file_selector`](https://pub.dev/packages/file_selector). It comes with no guarantees or warranties; maintenance, PR reviews, testing, and triage are automated with the help of Gemini models.
+`flutter_bui_media` is part of an experimental port created using Gemini models to bring **[BUI](https://github.com/ppmpreetham/BUI)** by Preetham ([bui.preetham.top](https://bui.preetham.top)) to 100% native Dart and Flutter, inspired by Blender's user interface design, and builds on Flutter's official [`video_player`](https://pub.dev/packages/video_player) and [`file_selector`](https://pub.dev/packages/file_selector) plugins. It comes with no guarantees or warranties; maintenance, PR reviews, testing, and triage are automated with the help of Gemini models.
 
 This project is an independent open-source implementation and is not affiliated with, endorsed by, or sponsored by the Blender Foundation. "Blender" is a registered trademark of the Blender Foundation.
 
@@ -143,4 +152,3 @@ This project is an independent open-source implementation and is not affiliated 
 | `flutter_bui_media` | GPL-3.0-or-later | [LICENSE](https://github.com/CarlosMendonca/Flutter-BUI/blob/main/flutter-bui/packages/flutter_bui_media/LICENSE) |
 | `flutter_bui` & upstream BUI integration | GPL-3.0-or-later | [THIRD_PARTY_NOTICES.md](https://github.com/CarlosMendonca/Flutter-BUI/blob/main/flutter-bui/packages/flutter_bui_media/THIRD_PARTY_NOTICES.md) |
 | `video_player`, `video_player_platform_interface`, `file_selector`, Flutter SDK (direct dependencies) | BSD-3-Clause | [THIRD_PARTY_NOTICES.md](https://github.com/CarlosMendonca/Flutter-BUI/blob/main/flutter-bui/packages/flutter_bui_media/THIRD_PARTY_NOTICES.md) |
-| `video_player_win` (direct dependency) | BSD-3-Clause | [THIRD_PARTY_NOTICES.md](https://github.com/CarlosMendonca/Flutter-BUI/blob/main/flutter-bui/packages/flutter_bui_media/THIRD_PARTY_NOTICES.md) |

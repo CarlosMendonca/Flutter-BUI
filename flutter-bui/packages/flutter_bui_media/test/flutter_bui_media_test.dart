@@ -241,6 +241,8 @@ class AVFoundationVideoPlayer extends _FakeVideoPlayerPlatform {}
 
 class WindowsVideoPlayer extends _FakeVideoPlayerPlatform {}
 
+class VideoPlayerWin extends _FakeVideoPlayerPlatform {}
+
 class AndroidVideoPlayer extends _FakeVideoPlayerPlatform {}
 
 class VideoPlayerPlugin extends _FakeVideoPlayerPlatform {}
@@ -551,7 +553,14 @@ void main() {
 
         final backends = <({VideoPlayerPlatform platform, String expected})>[
           (platform: AVFoundationVideoPlayer(), expected: 'AVFoundation'),
-          (platform: WindowsVideoPlayer(), expected: 'Media Foundation'),
+          (
+            platform: WindowsVideoPlayer(),
+            expected: 'Media Foundation (video_player_win)',
+          ),
+          (
+            platform: VideoPlayerWin(),
+            expected: 'Media Foundation (video_player_win)',
+          ),
           (platform: AndroidVideoPlayer(), expected: 'ExoPlayer'),
           (platform: VideoPlayerPlugin(), expected: 'HTML5 Video'),
           (

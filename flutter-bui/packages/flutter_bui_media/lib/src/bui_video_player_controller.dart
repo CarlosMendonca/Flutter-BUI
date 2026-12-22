@@ -27,16 +27,17 @@ import 'bui_video_source_stub.dart'
     as video_source;
 
 /// Hardware-accelerated `video_player` controller for [BuiVideo] driving
-/// [VideoPlayerPlatform.instance] directly so all registered federated backends
+/// [VideoPlayerPlatform.instance] directly so official federated backends
 /// (`video_player_avfoundation` on macOS/iOS via SwiftPM,
-/// `video_player_android`, `video_player_web`, `video_player_win` via Windows
-/// Media Foundation, and optional `video_player_linux` via GStreamer on Linux)
-/// work cleanly across all 6 platforms and WebAssembly (Wasm) without
-/// unconditional `dart:io` imports.
+/// `video_player_android`, and `video_player_web`) as well as optional desktop
+/// backends (`video_player_win` via Windows Media Foundation and
+/// `video_player_linux` via GStreamer on Linux) work cleanly across all 6
+/// platforms and WebAssembly (Wasm) without unconditional `dart:io` imports.
 ///
 /// Automatically falls back to [BuiProceduralVideoController] whenever native
-/// playback is unavailable (e.g., Linux desktop without `video_player_linux`
-/// or another `VideoPlayerPlatform`, headless CI tests, or unsupported codecs).
+/// playback is unavailable (e.g., Windows without `video_player_win`, Linux
+/// desktop without `video_player_linux` or another `VideoPlayerPlatform`,
+/// headless CI tests, or unsupported codecs).
 class BuiVideoPlayerController extends BuiVideoController {
   /// Creates a [BuiVideoPlayerController].
   ///
@@ -133,9 +134,9 @@ class BuiVideoPlayerController extends BuiVideoController {
   /// Returns `'Procedural Fallback'` when [isUsingFallback] is `true`.
   /// Otherwise returns a friendly name for the registered
   /// [VideoPlayerPlatform] backend (for example,
-  /// `'GStreamer (video_player_linux)'`, `'AVFoundation'`,
-  /// `'Media Foundation'`, `'ExoPlayer'`, `'HTML5 Video'`, or the backend's
-  /// runtime type name).
+  /// `'GStreamer (video_player_linux)'`,
+  /// `'Media Foundation (video_player_win)'`, `'AVFoundation'`, `'ExoPlayer'`,
+  /// `'HTML5 Video'`, or the backend's runtime type name).
   String get backendName {
     if (_fallback != null) {
       return 'Procedural Fallback';
@@ -212,8 +213,10 @@ class BuiVideoPlayerController extends BuiVideoController {
         typeName.contains('AVFoundation')) {
       return 'AVFoundation';
     }
-    if (typeName == 'WindowsVideoPlayer' || typeName.contains('Windows')) {
-      return 'Media Foundation';
+    if (typeName == 'WindowsVideoPlayer' ||
+        typeName == 'VideoPlayerWin' ||
+        typeName.contains('Windows')) {
+      return 'Media Foundation (video_player_win)';
     }
     if (typeName == 'AndroidVideoPlayer' ||
         typeName.contains('Android') ||
