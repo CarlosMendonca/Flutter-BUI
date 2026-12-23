@@ -31,8 +31,18 @@ invariants, and upstream `BUI` submodule sync instructions.
 
 - All newly added source files should include the standard `Copyright <year>
   Carlos Mendonça` and `SPDX-License-Identifier: GPL-3.0-or-later` license header.
-- Before opening a pull request, run `dart format`, `flutter analyze`, and
-  `flutter test` across all packages in `flutter-bui/`:
+- Provision toolchains via either [`mise`](mise.toml) (`mise exec -- ...`) or a
+  Nix development shell:
+  - **`devenv shell`** ([`devenv.nix`](devenv.nix) + [`devenv.yaml`](devenv.yaml)):
+    provides Flutter, Go, Hugo, Linux desktop/GStreamer libraries, and workspace
+    scripts (`verify`, `test-all`, `docs-check`, `docs-stage`, `docs-serve`,
+    `build-media-linux`).
+  - **`nix develop`** ([`flake.nix`](flake.nix)): standard `pkgs.mkShell`
+    environment without `devenv`, where `flutter` and `dart` can be invoked
+    directly without `mise exec --`.
+- Before opening a pull request, run `verify` inside `devenv shell` or run
+  `dart format`, `flutter analyze`, and `flutter test` across all packages in
+  `flutter-bui/`:
 
 ```bash
 cd flutter-bui

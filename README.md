@@ -44,6 +44,21 @@
 
 ## Quick Start
 
+### Development Environment (`mise` or NixOS)
+
+Use either [`mise`](mise.toml) or a Nix development shell ([`devenv.nix`](devenv.nix) + [`devenv.yaml`](devenv.yaml), or [`flake.nix`](flake.nix)) to provision Flutter, Go, and Hugo (plus Linux desktop GTK 3, X11, and GStreamer dependencies on Linux):
+
+```bash
+# Option A: mise (macOS / Linux)
+mise install
+
+# Option B: NixOS / Nix with devenv (exposes `verify`, `test-all`, `docs-check`, `docs-stage`, `docs-serve`, `build-media-linux`)
+devenv shell
+
+# Option C: NixOS / Nix without devenv (uses flake.nix)
+nix develop
+```
+
 ```bash
 # Clone including the upstream BUI reference submodule:
 git clone --recurse-submodules https://github.com/CarlosMendonca/Flutter-BUI.git

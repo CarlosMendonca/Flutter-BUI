@@ -22,3 +22,9 @@
 # Xcode / Flutter generated configs
 **/Flutter-Generated.xcconfig
 **/Generated.xcconfig
+
+# Nix / devenv local environments
+.devenv*
+.direnv/
+devenv.local.nix
+devenv.local.yaml

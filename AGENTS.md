@@ -31,7 +31,7 @@ Every commit MUST use **Conventional Commits** (`<type>(<scope>): <description>`
 
 ## 3. Verification Gates Before Committing
 
-Run from `flutter-bui/`:
+Run from `flutter-bui/` using `mise exec --` (or enter `devenv shell` and run `verify`, or enter `nix develop` and run `flutter`/`dart` directly):
 
 ```bash
 mise exec -- flutter pub get
