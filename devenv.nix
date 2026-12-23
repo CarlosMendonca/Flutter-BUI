@@ -58,6 +58,16 @@ let
       libx11
     ]
     ++ gstPackages;
+
+  # GTK3's native file chooser (`file_selector_linux`) aborts on NixOS unless
+  # compiled GSettings schemas and standard icon themes are visible via
+  # XDG_DATA_DIRS.
+  gtkDataDirs = lib.concatStringsSep ":" [
+    "${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}"
+    "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
+    "${pkgs.hicolor-icon-theme}/share"
+    "${pkgs.adwaita-icon-theme}/share"
+  ];
 in
 {
   packages =
@@ -74,6 +84,9 @@ in
         clang
         pkg-config
         gtk3
+        gsettings-desktop-schemas
+        hicolor-icon-theme
+        adwaita-icon-theme
         libepoxy
         libx11
         # xvfb-run pulls in Xvfb internally (avoiding the deprecated xorg.* set).
@@ -87,6 +100,13 @@ in
     GST_PLUGIN_SYSTEM_PATH_1_0 = lib.makeSearchPath "lib/gstreamer-1.0" gstPackages;
     LD_LIBRARY_PATH = lib.makeLibraryPath runtimeLibraries;
   };
+
+  # Prepend Nix store GSettings schema and icon theme directories while
+  # preserving any host XDG_DATA_DIRS (unlike `env.XDG_DATA_DIRS`, which
+  # overwrites the host value).
+  enterShell = lib.optionalString pkgs.stdenv.isLinux ''
+    export XDG_DATA_DIRS="${gtkDataDirs}''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
+  '';
 
   scripts = {
     verify.exec = ''

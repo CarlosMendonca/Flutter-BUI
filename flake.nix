@@ -74,6 +74,15 @@
 
           gstPluginPath = lib.makeSearchPath "lib/gstreamer-1.0" gstPackages;
           runtimeLibraryPath = lib.makeLibraryPath runtimeLibraries;
+          # GTK3's native file chooser (`file_selector_linux`) aborts on NixOS
+          # unless compiled GSettings schemas and standard icon themes are
+          # visible via XDG_DATA_DIRS.
+          gtkDataDirs = lib.concatStringsSep ":" [
+            "${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}"
+            "${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}"
+            "${pkgs.hicolor-icon-theme}/share"
+            "${pkgs.adwaita-icon-theme}/share"
+          ];
         in
         {
           default = pkgs.mkShell {
@@ -102,6 +111,9 @@
               with pkgs;
               [
                 gtk3
+                gsettings-desktop-schemas
+                hicolor-icon-theme
+                adwaita-icon-theme
                 libepoxy
                 libx11
               ]
@@ -111,6 +123,7 @@
             shellHook = lib.optionalString isLinux ''
               export GST_PLUGIN_SYSTEM_PATH_1_0="${gstPluginPath}''${GST_PLUGIN_SYSTEM_PATH_1_0:+:$GST_PLUGIN_SYSTEM_PATH_1_0}"
               export LD_LIBRARY_PATH="${runtimeLibraryPath}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+              export XDG_DATA_DIRS="${gtkDataDirs}''${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}"
             '';
           };
         }
