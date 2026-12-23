@@ -625,10 +625,10 @@ packages:
     dependency: transitive
     description:
       name: video_player_linux
-      sha256: b5696e450ae83219a195d474683e837c1b279530199bad7cf61209082ed25060
+      sha256: a120197b6b6d757e5b8f5e5dc7e2f6e6b5994d5332ee31b111ac55a892a386d4
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.0"
+    version: "0.1.1"
   video_player_platform_interface:
     dependency: transitive
     description:

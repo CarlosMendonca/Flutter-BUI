@@ -7,7 +7,7 @@ Minimal runnable showcase for [`flutter_bui_media`](../README.md) demonstrating:
 
 ## Running
 
-`video_player_linux: ^0.1.0` is resolved directly from [pub.dev](https://pub.dev/packages/video_player_linux):
+`video_player_linux: ^0.1.1` is resolved directly from [pub.dev](https://pub.dev/packages/video_player_linux):
 
 ```bash
 flutter run -d linux

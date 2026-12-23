@@ -104,7 +104,7 @@ dependencies:
   flutter_bui_media: ^0.5.0
   # Optional desktop federated video backends (Windows & Linux):
   video_player_win: ^3.3.2   # Windows (Media Foundation)
-  video_player_linux: ^0.1.0 # Linux (GStreamer; https://pub.dev/packages/video_player_linux)
+  video_player_linux: ^0.1.1 # Linux (GStreamer; https://pub.dev/packages/video_player_linux)
 ```
 
 Remove either dependency from your app's `pubspec.yaml` at any time to revert to automatic `BuiProceduralVideoController` fallback on that platform. At runtime, inspect `controller.isNativeBackendRegistered` and `controller.backendName` (reports `'Media Foundation (video_player_win)'` on Windows and `'GStreamer (video_player_linux)'` on Linux during active playback).
